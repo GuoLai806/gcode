@@ -6,6 +6,8 @@
 
 [大白话用户版](docs/development/bvio-superagent-research-20261107/PLAN-FOR-YOU.md) · [开发依据](docs/development/bvio-superagent-research-20261107/PLAN-FOR-AI.md) · [测试协议](docs/development/bvio-superagent-research-20261107/BENCHMARK-PROTOCOL.md)
 
+针对个人开发工作流的适配建议见[大白话说明](docs/development/superagent-workflow-fit-20261107/PLAN-FOR-YOU.md)和[同决定AI版](docs/development/superagent-workflow-fit-20261107/PLAN-FOR-AI.md)：先采用持续协调与分工方式，完整框架集成仍待办；未运行SuperAgent效果对照。
+
 一个功能丰富、架构清晰的终端 AI 编码助手，从零构建，深度学习 Agent 架构。
 
 ## 本轮工程升级（2026-11-06）
