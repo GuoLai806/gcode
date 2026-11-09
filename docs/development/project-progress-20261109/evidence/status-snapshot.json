@@ -1,0 +1,25 @@
+{
+  "checked_utc": "2026-11-09T03:11:17.366274+00:00",
+  "scope": "one public project progress audit; no new business execution",
+  "repository": {
+    "repository": "GuoLai806/gcode",
+    "visibility": "public",
+    "branch": "feat/reliable-harness-cu-20261105",
+    "branch_sha": "f4711a23c0481ca74110226be73b9165ddb19d24",
+    "default_branch": "main",
+    "default_sha": "e480127bc1590efadf505aca4a71f86ed95f6742",
+    "compare": {
+      "status": "ahead",
+      "ahead_by": 2,
+      "behind_by": 0,
+      "only_docs_and_readme": true
+    },
+    "local_sha": "f4711a23c0481ca74110226be73b9165ddb19d24",
+    "local_clean": true
+  },
+  "evidence_hashes": {
+    "docs/development/reliable-harness-20261105/DELIVERY.json": "df45656320f501b7aad719f707b3d88a21de376eb89468ee75556861228155f3",
+    "docs/development/reliable-harness-20261105/evidence/REPORT.md": "729b9d151049210a9bf721b7d1402a1e5846aebdd5d40609c21b62c838516dc6",
+    "docs/development/reliable-harness-20261105/evidence/wheel-final-source-match.json": "52aa9f98ea7a67ca5f58367f6224a585725e680f82c08f848ea285064248e402"
+  }
+}

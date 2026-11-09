@@ -1,3 +1,5 @@
+当前进度（2026-11-09）：[大白话用户版](docs/development/project-progress-20261109/PLAN-FOR-YOU.md) · [Agent交接版](docs/development/project-progress-20261109/PLAN-FOR-AI.md)。区分已完成验证、当前运行与后续待办。
+
 # GCode - 终端 AI 编程助手
 
 ## bvio OpenViking 与 DeepSeek SuperAgent 调研（2026-11-07）
