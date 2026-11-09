@@ -1,0 +1,13 @@
+{
+  "checked_utc": "2026-11-09T16:11:06.310612+00:00",
+  "scope": "handoff audit, no business edits or model benchmark",
+  "repository": {
+    "repository": "GuoLai806/gcode",
+    "visibility": "public",
+    "branch": "feat/reliable-harness-cu-20261105",
+    "head": "de3e9667296a3a33fcdde2ccb0e34504c5af281a",
+    "main": "e480127bc1590efadf505aca4a71f86ed95f6742",
+    "documents": 194,
+    "tracked_document_paths_verified": 194
+  }
+}

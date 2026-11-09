@@ -1,0 +1,177 @@
+{
+  "checked_utc": "2026-11-09T16:13:22.097311+00:00",
+  "baseline": "de3e9667296a3a33fcdde2ccb0e34504c5af281a",
+  "local_clean": true,
+  "existing_remote_archives": {
+    "files": 193,
+    "all_blob_sha_match": true,
+    "commit": "de3e9667296a3a33fcdde2ccb0e34504c5af281a"
+  },
+  "current_main_business_code": "e480127bc1590efadf505aca4a71f86ed95f6742",
+  "dev_since_main": "README/docs only",
+  "final_tests": 799,
+  "source_snapshot_sha256": "7a962ad97433142b3b3c84b59cda429e8cfacb42bbd08a30dfa2c3036550fb88",
+  "wheel_sha256": "930b1081088b0134e472d2202170b244c27f69bba11ef6684ea6b2a166073829",
+  "known_issues": [
+    {
+      "id": "GC-H1",
+      "status": "known, not changed by audit",
+      "finding": "SkillExecutor.execute_fork creates Agent(permission_checker=None) and does not inherit shared permission ceiling/token/spawn context",
+      "source": "gcode/skills/executor.py:97",
+      "effect": "orchestrator must not route work through weaker fork; future authorized development should unify child execution entrypoints before control layer"
+    },
+    {
+      "id": "GC-H2",
+      "status": "historical-document ambiguity",
+      "finding": "state-final-engineering final addendum still says794, root-decisions and DELIVERY final say799; older reports792/794/798 remain valid for their snapshots",
+      "effect": "handoff front page must give one final799 identity and label historical stages"
+    },
+    {
+      "id": "GC-H3",
+      "status": "unimplemented planned parity",
+      "finding": "initial planned20k kept-window and pi firstKeptEntryId/source_range public protocol were not implemented as initially proposed; actual recent target10k/at least5msg/upper40k/tool pair alignment retained",
+      "effect": "explicit specification-to-implementation mapping required; no20k optimum or fullpi parity claim"
+    }
+  ],
+  "source_evidence": [
+    {
+      "repository_path": "docs/development/reliable-harness-20261105/PLAN-FOR-AI.md",
+      "sha256": "93b2c661ad9a853437787772d155820ef5e2cb26b7ff9d669f38fe59d859ba5c",
+      "bytes": 3146
+    },
+    {
+      "repository_path": "docs/development/reliable-harness-20261105/PLAN-FOR-YOU.md",
+      "sha256": "f2124440551193f3f302b61b5a8fae2dbf3091631132a63c5b0f6cf2c0c8172e",
+      "bytes": 2304
+    },
+    {
+      "repository_path": "docs/development/reliable-harness-20261105/root-decisions.md",
+      "sha256": "9fa81f5d0080042d5ba426c6c1e2eeab267dc4853870a90071f5fdab486a838a",
+      "bytes": 6994
+    },
+    {
+      "repository_path": "docs/development/reliable-harness-20261105/state-final-engineering.md",
+      "sha256": "7c7567222de7dbd2184e6bb00d90b0447e8e7b7e0015a50ed0c6fcf5b6862707",
+      "bytes": 7881
+    },
+    {
+      "repository_path": "docs/development/reliable-harness-20261105/cu-decisions.md",
+      "sha256": "14333bdd5d1f305bfbffff4a696666713dd494d19f01fa34f1ce46354c40655d",
+      "bytes": 10811
+    },
+    {
+      "repository_path": "docs/development/reliable-harness-20261105/cu-setup.md",
+      "sha256": "ee6ddb163f2cc923e4e4ad67e6db3b2e0fc071c5a1f37e246eedd1a138aa440e",
+      "bytes": 2330
+    },
+    {
+      "repository_path": "docs/development/reliable-harness-20261105/DELIVERY.json",
+      "sha256": "df45656320f501b7aad719f707b3d88a21de376eb89468ee75556861228155f3",
+      "bytes": 1876
+    },
+    {
+      "repository_path": "docs/development/reliable-harness-20261105/evidence/wheel-final-source-match.json",
+      "sha256": "52aa9f98ea7a67ca5f58367f6224a585725e680f82c08f848ea285064248e402",
+      "bytes": 592
+    },
+    {
+      "repository_path": "docs/development/reliable-harness-20261105/evidence/REPORT.md",
+      "sha256": "729b9d151049210a9bf721b7d1402a1e5846aebdd5d40609c21b62c838516dc6",
+      "bytes": 2710
+    },
+    {
+      "repository_path": "docs/development/reliable-harness-20261105/evidence/user-xml-provenance-review.md",
+      "sha256": "7c9c4396c5f7947935913333d78748f202d12dde48d1109ef14b3f6ffb5ea86c",
+      "bytes": 2447
+    },
+    {
+      "repository_path": "docs/development/bvio-superagent-research-20261107/SUPERAGENT-INTEGRATION.md",
+      "sha256": "d187ac023f155608a57007a160b7a6bb7aa66776a7436a6fecb6bf61908c8cd1",
+      "bytes": 8966
+    },
+    {
+      "repository_path": "docs/development/superagent-workflow-fit-20261107/PLAN-FOR-YOU.md",
+      "sha256": "d4b9f7d87f8ad4b76686ac991e05f2a764f1d5d5e87996dabe8a223a26e08609",
+      "bytes": 3349
+    },
+    {
+      "repository_path": "gcode/skills/executor.py",
+      "sha256": "1e1d30c42b2d0cdbde4f3386e43bea2f6403a1631c0502ff2b106a1ef6a7367e",
+      "bytes": 4712
+    },
+    {
+      "repository_path": "gcode/agent.py",
+      "sha256": "2e6264593d04bd50aec9ce6d48f0917a6b8d819e3cf0b435336492656aed8e10",
+      "bytes": 59303
+    },
+    {
+      "repository_path": "gcode/tools/base.py",
+      "sha256": "6b843b0982fee1d3989532ecdce6dbe5c5338512d8987a833318bd2a035597ea",
+      "bytes": 2789
+    },
+    {
+      "repository_path": "gcode/runtime/tool_ledger.py",
+      "sha256": "793755f0531e4d9e6f38c7ba37e2d3a2966356f554c5a0f28dcc56032f1cdf05",
+      "bytes": 11696
+    },
+    {
+      "repository_path": "gcode/runtime/store.py",
+      "sha256": "32253bdeaa4242a3aa643c9f42d4ed52f7d90f96c8a1ea4773b30c52046616ed",
+      "bytes": 10205
+    },
+    {
+      "repository_path": "gcode/runtime/budget.py",
+      "sha256": "201f29a880719e927258611adf95ebec9d11145f5298a500edef737968c41260",
+      "bytes": 6640
+    },
+    {
+      "repository_path": "gcode/runtime/notifications.py",
+      "sha256": "dfe21039c6f140a67d3f057d5c8c1e6e39f7be86451387389028aae568a084e8",
+      "bytes": 1785
+    },
+    {
+      "repository_path": "gcode/runtime/artifacts.py",
+      "sha256": "fc3756c0154bae3ed8e47cc2d4da40ec49639dc2e7e19802081e1139c91daaf3",
+      "bytes": 12749
+    },
+    {
+      "repository_path": "gcode/worktree/manager.py",
+      "sha256": "2dab220d35cb43683e46bbe2521488d521afa3e06435e852aeeead9d8d1d8b09",
+      "bytes": 25131
+    }
+  ],
+  "local_history_candidates": [
+    {
+      "task_path": "outputs/research-20261105/RESEARCH-GCODE.md",
+      "sha256": "f5a095b459c141dce8c46b0f78bded170d0336c31d7054e1cc77800d5462acbe",
+      "publication": "not directly tracked in GCode; select GCode-only portions and redact/rebind links if archiving"
+    },
+    {
+      "task_path": "outputs/development-20261105/WORK.md",
+      "sha256": "7bd4efc66a0f8238183bb7614ce68be199b13b06206b5aa063e35a9bd95fd80c",
+      "publication": "not directly tracked in GCode; select GCode-only portions and redact/rebind links if archiving"
+    },
+    {
+      "task_path": "outputs/delivery-20261106/TECHNOLOGY-EVIDENCE.md",
+      "sha256": "c59680c27414248131f868f6caa19463495f70b90f0b32429e6dff30e3108d1d",
+      "publication": "not directly tracked in GCode; select GCode-only portions and redact/rebind links if archiving"
+    },
+    {
+      "task_path": "outputs/delivery-20261106/IMPLEMENTATION-MAP.md",
+      "sha256": "e5f49c1e7dbda9d9e73a794e4b5aa54f634b59656edd53b37037e60952d73c51",
+      "publication": "not directly tracked in GCode; select GCode-only portions and redact/rebind links if archiving"
+    },
+    {
+      "task_path": "outputs/delivery-20261106/SOURCE-LOCK.json",
+      "sha256": "f64c88e70f0b095adcd26f335192406dda71bfb1abcce795fe2b1c88e6354790",
+      "publication": "not directly tracked in GCode; select GCode-only portions and redact/rebind links if archiving"
+    }
+  ],
+  "excluded": [
+    "private Pi source/native binaries/schema",
+    "private launch configuration and credentials",
+    "native UI raw text/screenshot data",
+    "model weights and mutable runtime databases"
+  ],
+  "audit_scope": "read-only file/Git/API audit, no tests/models/services/GUI/database operations"
+}

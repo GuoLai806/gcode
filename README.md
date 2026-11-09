@@ -1,3 +1,5 @@
+当前交接（2026-11-10）：[统一入口](HANDOFF.md) · [大白话用户版](docs/development/handoff-20261110/PLAN-FOR-YOU.md) · [AI执行版](docs/development/handoff-20261110/PLAN-FOR-AI.md)。开发背景、有效决定、版本绑定、失败和后续边界从这里读取。
+
 当前进度（2026-11-09）：[大白话用户版](docs/development/project-progress-20261109/PLAN-FOR-YOU.md) · [Agent交接版](docs/development/project-progress-20261109/PLAN-FOR-AI.md)。区分已完成验证、当前运行与后续待办。
 
 # GCode - 终端 AI 编程助手

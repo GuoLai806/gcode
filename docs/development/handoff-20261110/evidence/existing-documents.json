@@ -1,0 +1,972 @@
+[
+  {
+    "path": "README.md",
+    "git_blob_sha": "6634d18227c18d8e81d91cfa453fbd7b77a0be54",
+    "bytes": 13207
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/BENCHMARK-PROTOCOL.md",
+    "git_blob_sha": "242e7c6b9f64fb84bc278b5491f010ea6fad35c3",
+    "bytes": 11711
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/PLAN-FOR-AI.md",
+    "git_blob_sha": "9476bb494b51f1f96ff98a0ebdd996e9860eefb1",
+    "bytes": 15841
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/PLAN-FOR-YOU.md",
+    "git_blob_sha": "a7a897847e0b87164fac0b8f356773dfaa302f4d",
+    "bytes": 8304
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/RAG-COMPARISON.md",
+    "git_blob_sha": "e904d0ebb4a3857aa9ba10fef4ca63d2ebff0455",
+    "bytes": 11713
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/RESEARCH-VALIDATION.md",
+    "git_blob_sha": "985588a0e5f681a7016912985b51a0c73ea3f09f",
+    "bytes": 4534
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/REVIEW.md",
+    "git_blob_sha": "039bf07f67aee5175c6a8a9ecafe375a3cb67617",
+    "bytes": 9981
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/SOURCES.md",
+    "git_blob_sha": "a1405880ff44511d0e4b06f48c69e6feb26d695e",
+    "bytes": 7508
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/SUPERAGENT-INTEGRATION.md",
+    "git_blob_sha": "653fd154566e46c4ebd1e273989641cde6f7c30a",
+    "bytes": 8966
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/SUPERAGENT-SOURCE-INDEX.md",
+    "git_blob_sha": "7d6fe16294d59f112c1e05e33a95c935e4657802",
+    "bytes": 18004
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/evidence/audit-gcode-skill-contract.py",
+    "git_blob_sha": "9515a89e3d749d77da7ada3cffc4aa16bf430a25",
+    "bytes": 2517
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/evidence/business-source-after.json",
+    "git_blob_sha": "11e6d341f023d461f970e9129375dc4d14998645",
+    "bytes": 751
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/evidence/business-source-before.json",
+    "git_blob_sha": "df865e3b2757193122700dffeca3611f2c8e8218",
+    "bytes": 38604
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/evidence/bvio-pure-probe-v1-results.json",
+    "git_blob_sha": "7b2514f3c658e32ca491272c21a116f516041e51",
+    "bytes": 4537
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/evidence/bvio-pure-probe-v2-results.json",
+    "git_blob_sha": "7277ff09fbb49136796e563509d240b52fdec838",
+    "bytes": 4965
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/evidence/bvio-source-integrity-audit.json",
+    "git_blob_sha": "6ff811250865d0d416cc2b5e4dd3366e8463b6dd",
+    "bytes": 812
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/evidence/gcode-skill-contract-v1.json",
+    "git_blob_sha": "f85b600ce93502ed9bb6cbd110290fab011cb65f",
+    "bytes": 1085
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/evidence/gcode-skill-contract-v2.json",
+    "git_blob_sha": "cab627f03203ba283ad6762bdaf4f8b566e5eeab",
+    "bytes": 1146
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/evidence/gcode-source-manifest.json",
+    "git_blob_sha": "6b6204cad9d3dd59792196042ad69ca9e9c95e3d",
+    "bytes": 6082
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/evidence/reference-readonly-checks.json",
+    "git_blob_sha": "06159979a331892faa597ec8a0ed375307cb346f",
+    "bytes": 46795
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/evidence/superagent-source-manifest.json",
+    "git_blob_sha": "24ac79f0635c542199d0cdc635ccf40aec0589f5",
+    "bytes": 17838
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/review/PLAN-FOR-AI.md",
+    "git_blob_sha": "e7422efd1067e111b53ba53cb028d23ce2ee84ba",
+    "bytes": 2897
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/review/PLAN-FOR-YOU.md",
+    "git_blob_sha": "59c68cfca95f5a0598b981196900173d301f640a",
+    "bytes": 1194
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/review/REVIEW.md",
+    "git_blob_sha": "039bf07f67aee5175c6a8a9ecafe375a3cb67617",
+    "bytes": 9981
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/review/STOPPED.json",
+    "git_blob_sha": "b634334943d6fd285d6f6a852f78d71b36283cc7",
+    "bytes": 1551
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/review/SUBJECT-HASHES.json",
+    "git_blob_sha": "44ea228fe2edd8ae83b164893348ab70e909a10b",
+    "bytes": 3019
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/review/ast-recomputed.json",
+    "git_blob_sha": "36819d9bd2b29ebc4b7ab4e9c467de95077c8c5c",
+    "bytes": 1145
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/review/final-document-checks.json",
+    "git_blob_sha": "ea5afdc28b96c84863a0b9bd0e8ef0df1a95c67a",
+    "bytes": 8647
+  },
+  {
+    "path": "docs/development/bvio-superagent-research-20261107/review/source-and-experiment-checks-v1.json",
+    "git_blob_sha": "5236e759c034a162230fdfa2396f5b64bb323ec2",
+    "bytes": 1216
+  },
+  {
+    "path": "docs/development/project-progress-20261109/PLAN-FOR-AI.md",
+    "git_blob_sha": "82a738d14616ccd16fd51755956a30f153f78315",
+    "bytes": 1803
+  },
+  {
+    "path": "docs/development/project-progress-20261109/PLAN-FOR-YOU.md",
+    "git_blob_sha": "c91874e21391ee34d8366f36bc949f44c411be55",
+    "bytes": 2350
+  },
+  {
+    "path": "docs/development/project-progress-20261109/evidence/status-snapshot.json",
+    "git_blob_sha": "9f97bf87862c890a8b2e210efaf1ccac903c9eb6",
+    "bytes": 1090
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/DELIVERY.json",
+    "git_blob_sha": "645537727ed3440905fb919dc1f7b42530a71b28",
+    "bytes": 1876
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/PLAN-FOR-AI.md",
+    "git_blob_sha": "febca9e8821ed80ec0d9c743afca17f7885656b3",
+    "bytes": 3146
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/PLAN-FOR-YOU.md",
+    "git_blob_sha": "d241616b68d09d926ef8b279bf130063b41664f5",
+    "bytes": 2304
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/cu-decisions.md",
+    "git_blob_sha": "8709aa238ac5b4a2891b25fb8bf0325aacad4df3",
+    "bytes": 10811
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/cu-native-read-summary.json",
+    "git_blob_sha": "81052c2069bf49e34bd51be34df72a49ca414d59",
+    "bytes": 1487
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/cu-native-reversible.json",
+    "git_blob_sha": "b8c2d5abffb0b0055e477d776dd2395286d83df6",
+    "bytes": 3347
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/cu-preparation-audit-summary.json",
+    "git_blob_sha": "54783470d7c194be510e66281a0f1c5e3eb2ad20",
+    "bytes": 575
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/cu-root-review.log",
+    "git_blob_sha": "451b9714b312d2005e83d50b037de6d297b9058c",
+    "bytes": 19059
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/cu-root-review.md",
+    "git_blob_sha": "2cd470ab5c85a17113a9f61c69532a0e658d11ea",
+    "bytes": 3740
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/cu-root-review.xml",
+    "git_blob_sha": "a4fe36d7b62f4f2b394382df008ea73998ad8ba7",
+    "bytes": 36362
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/cu-setup.md",
+    "git_blob_sha": "a7af7778705adf0ddaf8bb182b4da4a75872bbf0",
+    "bytes": 2330
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/cu-test-evidence.json",
+    "git_blob_sha": "4bb0078b73ca6956d5ec16426f461f4c8be0b69d",
+    "bytes": 1326
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/cu-test-results.xml",
+    "git_blob_sha": "db6240f324dd52bd4582affaba1fa5ea65a196d9",
+    "bytes": 4391
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/cu-test.log",
+    "git_blob_sha": "2543ca60e92b6bdfe009ab60171ebf0bd035ed11",
+    "bytes": 733
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/REPORT.md",
+    "git_blob_sha": "fcb446d8a47db24851c5eaebec1bd07466a83bf2",
+    "bytes": 2710
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/baseline-bounded.log",
+    "git_blob_sha": "e15838be94a1b0dcf9360093fa66cee5aae28548",
+    "bytes": 73161
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/baseline-bounded.xml",
+    "git_blob_sha": "af5b3d65841098518ead371acd1809b5a6364eb4",
+    "bytes": 132986
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/baseline-frozen.log",
+    "git_blob_sha": "41a486a8bcc31fc856ab49dae67f697ea27b1456",
+    "bytes": 848
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/baseline.log",
+    "git_blob_sha": "85d1c239fbb3ca2d888fead265da4a5061e3724f",
+    "bytes": 848
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/build-delivery-v2.log",
+    "git_blob_sha": "7c8c9eb25fa1b5c4234a18ae3916f48738e35511",
+    "bytes": 277
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/build-delivery-v3.log",
+    "git_blob_sha": "7c8c9eb25fa1b5c4234a18ae3916f48738e35511",
+    "bytes": 277
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/build-delivery-v4.log",
+    "git_blob_sha": "7c8c9eb25fa1b5c4234a18ae3916f48738e35511",
+    "bytes": 277
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/build-delivery.log",
+    "git_blob_sha": "7c8c9eb25fa1b5c4234a18ae3916f48738e35511",
+    "bytes": 277
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/candidate-source-before-user-xml.json",
+    "git_blob_sha": "63cbffb44aa733440e7de9c047a77a30d7f7f328",
+    "bytes": 19830
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/candidate-source-xml-only.json",
+    "git_blob_sha": "e770956031fcf29772922b6cbd8c456b078c4ece",
+    "bytes": 19828
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/candidate-source.json",
+    "git_blob_sha": "ff5c9dbecd1033350c9cb5b6f72293147bb36711",
+    "bytes": 19830
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/checkpoint-proof-final.json",
+    "git_blob_sha": "da0ee2b6c5dff81c1834edf41fc21079f25e0b49",
+    "bytes": 414
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/constraint-order-proof-final.json",
+    "git_blob_sha": "ac9675a1c6b731d06ab3248142a47b621c367744",
+    "bytes": 658
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/context-budget.log",
+    "git_blob_sha": "cd2cf88530ea6a63fb9306582d45dfafbdace352",
+    "bytes": 743
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/context-budget.xml",
+    "git_blob_sha": "67df42acb783d2d85125e141d10daea02fcb1133",
+    "bytes": 3176
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/context-checkpoints.log",
+    "git_blob_sha": "570240eb9729c329c4071963c59d23695b925300",
+    "bytes": 743
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/context-checkpoints.xml",
+    "git_blob_sha": "df9f9b6b69e150f0f0c987f899093cd3ae6083e6",
+    "bytes": 2712
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/context-final.log",
+    "git_blob_sha": "21a2e70596dda4a47db389dc0762c7c8183b64d0",
+    "bytes": 823
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/context-final.xml",
+    "git_blob_sha": "caf108d6b3e1984de39b882a1b09fb381f978ed5",
+    "bytes": 8937
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/context-invocation-error.log",
+    "git_blob_sha": "f06b7e41435687134851a7b43a5208093097d834",
+    "bytes": 59
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/cu-descendant-proof-final.json",
+    "git_blob_sha": "e67aa39327cd46f13f23e1e21ef9f16afc9b5eb6",
+    "bytes": 430
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/cu-process-group.log",
+    "git_blob_sha": "9d10d9ccf2c0dd3506947d92e7a8c0977a509dba",
+    "bytes": 744
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/cu-process-group.xml",
+    "git_blob_sha": "1e81eca89bb54b5d1189c5e3f8c1fa3cee9f082f",
+    "bytes": 6625
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/final-recovery-targeted.log",
+    "git_blob_sha": "e3e9396ffcf026137f429a8218e85f2473be181b",
+    "bytes": 743
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/final-recovery-targeted.xml",
+    "git_blob_sha": "5b2dab3773d8c9b9b0af14ab96e9bbc3ffed2477",
+    "bytes": 1938
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-compaction-second.json",
+    "git_blob_sha": "646ac35fb2fb64d15955c62ff274cc8f29ac33ab",
+    "bytes": 1090
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-compaction-third-audit.json",
+    "git_blob_sha": "6021ea720faeecc788869885a9e8171943f7cefa",
+    "bytes": 599
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-compaction-third.json",
+    "git_blob_sha": "19a08d66398564929aef6b7b2c247bfc9eda86d8",
+    "bytes": 1028
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-compaction.json",
+    "git_blob_sha": "d09127c2af286a4ae545d1b0a54ad1d4bd1f98d7",
+    "bytes": 987
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-installed-headless-budget.json",
+    "git_blob_sha": "af9ea9ce7cae889808b486b2281886589d4203b3",
+    "bytes": 416
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-installed-headless-delivery-budget.json",
+    "git_blob_sha": "9daab4dbe6f2946114d5528627892acfcc4db432",
+    "bytes": 277
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-installed-headless-delivery.json",
+    "git_blob_sha": "82ccf228bc532e3f2fb5863deb2f0b118df6a870",
+    "bytes": 663
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-installed-headless.json",
+    "git_blob_sha": "bc231ee4bc45e337d21085a69bc98cce1f3cee49",
+    "bytes": 658
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-native-agent.json",
+    "git_blob_sha": "1a7043aaeab3f52afd6bca7d33e096af4c9908b8",
+    "bytes": 1948
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-post-compaction.json",
+    "git_blob_sha": "22265ad735bc319a283f6692936e793b01a75d9f",
+    "bytes": 1495
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-provider-file-probe-second.json",
+    "git_blob_sha": "fb113dfde2a059901c30123e9855fcbbadd13089",
+    "bytes": 832
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-provider-file-probe.json",
+    "git_blob_sha": "0824d8a89fae4726694d2113d5572f00f988b1f8",
+    "bytes": 831
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-unique-prefix-user-xml-installed-final.json",
+    "git_blob_sha": "17fdeec51243800de44114d4a1d79a362bd3aed6",
+    "bytes": 2814
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-unique-prefix-user-xml-installed.json",
+    "git_blob_sha": "b080f0553cb6e60a05bba55eef43fe2bf6ce28ab",
+    "bytes": 2576
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-unique-prefix-user-xml.json",
+    "git_blob_sha": "8ca8787314356ecc7d7c8aa955c26ab404de47c6",
+    "bytes": 2600
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-real-unique-prefix.json",
+    "git_blob_sha": "65488f4eca6bed5ee4fb857f316e7603d360ec2b",
+    "bytes": 1978
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/gcode-user-xml-before.json",
+    "git_blob_sha": "bc4e438b283ec6f725bb98071fef9dacb58c08ed",
+    "bytes": 417
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/hardening.log",
+    "git_blob_sha": "7c865e3286106ed628f5c64183226da7ab422c32",
+    "bytes": 823
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/hardening.xml",
+    "git_blob_sha": "2906b5a3a0c2df4106c654c11c864b54abaf0888",
+    "bytes": 9176
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/independent-review.md",
+    "git_blob_sha": "fcb446d8a47db24851c5eaebec1bd07466a83bf2",
+    "bytes": 2710
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/integration-delivery-before-user-xml.log",
+    "git_blob_sha": "57dc91d58bba692063e93461a641d62a382ca5ac",
+    "bytes": 981
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/integration-delivery-before-user-xml.xml",
+    "git_blob_sha": "897172dafffa9b33041ad8bb1bcbadd01d0e7ce5",
+    "bytes": 89704
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/integration-delivery-xml-only.log",
+    "git_blob_sha": "b8aae581b1f71a30d46e6a669e88d9ced4a0e668",
+    "bytes": 981
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/integration-delivery-xml-only.xml",
+    "git_blob_sha": "9b8d9f77b5914cc70714972024a5c1b239cb2854",
+    "bytes": 90309
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/integration-delivery.log",
+    "git_blob_sha": "aad372fbd04f773e9827047de8aec98395279538",
+    "bytes": 981
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/integration-delivery.xml",
+    "git_blob_sha": "a5e3fcde1d3bba160f40a4b55eda0b66f323035e",
+    "bytes": 90441
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/integration-final.log",
+    "git_blob_sha": "ddb7bbc9d6b7660e1647d772cbf38ef1e0433360",
+    "bytes": 901
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/integration-final.xml",
+    "git_blob_sha": "9ebc3b4fa1f6f8f5d85b09f0928c2adce382e1f5",
+    "bytes": 89391
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/integration-pre-review.log",
+    "git_blob_sha": "eb3de147b646c915102edb1715c8574248cd52a1",
+    "bytes": 88825
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/integration-pre-review.xml",
+    "git_blob_sha": "9af35ebbcc8852ecd327e20f6d0179418ad8652a",
+    "bytes": 156154
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/integration-second.log",
+    "git_blob_sha": "d7d4822f3004804b1219b92f8914432f23e0f8ae",
+    "bytes": 3724
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/integration-second.xml",
+    "git_blob_sha": "c56771e28577d3a64828c7b48774e4aaf4dcab9e",
+    "bytes": 83684
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/ledger-recovery.log",
+    "git_blob_sha": "4097cb0a9a29d71c06d6e0a6daf88c90ea6f8e98",
+    "bytes": 743
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/ledger-recovery.xml",
+    "git_blob_sha": "5c45bbd23900628a6d8db55235d3732dec91d506",
+    "bytes": 4735
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/legacy-prefix-after.sha256",
+    "git_blob_sha": "9974d4434b8fca84024f4d0421edd917f0cce5e9",
+    "bytes": 95
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/legacy-prefix-before.sha256",
+    "git_blob_sha": "9974d4434b8fca84024f4d0421edd917f0cce5e9",
+    "bytes": 95
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/legacy-prefix-proof.json",
+    "git_blob_sha": "fdcd2ad1eaaf5aed883d198b839e9bd2824cc103",
+    "bytes": 541
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/legacy-prefix-proof.py",
+    "git_blob_sha": "2f1da4589296a0a1cf0974518f1becf3d3268281",
+    "bytes": 1059
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/legacy-prefix-tests.log",
+    "git_blob_sha": "b905df6a2df1540926931d069817003169fb355b",
+    "bytes": 99
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/legacy-prefix-tests.xml",
+    "git_blob_sha": "a834b1012ce2f19a3872bf08091272c9c02fbbb4",
+    "bytes": 2030
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/mailbox-proof-final.json",
+    "git_blob_sha": "32acfb4c619e2b958fea987717044b70e1de2dbe",
+    "bytes": 1093
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/permission-cu-final.log",
+    "git_blob_sha": "59c63b517d2d7a081043be206ba0aa1a29463bb0",
+    "bytes": 905
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/permission-cu-final.xml",
+    "git_blob_sha": "92405ba98aa40b2ec4506469aa0552261cc6a75a",
+    "bytes": 17712
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/permission-safe-prefix-proof-final.json",
+    "git_blob_sha": "4aebb231cdba27d9617516ad560e2df6e96a0364",
+    "bytes": 840
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/preservation-final.log",
+    "git_blob_sha": "38cc6a39712d53792300c03156498cef93d21c44",
+    "bytes": 9311
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/preservation-final.xml",
+    "git_blob_sha": "bc4c34fc9128ce034d3c0172a600e3b7803cc2ca",
+    "bytes": 17077
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/preservation-second.log",
+    "git_blob_sha": "ab3f487733047e1bc0df2ff1e010771816627f4b",
+    "bytes": 743
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/preservation-second.xml",
+    "git_blob_sha": "975afb810dd615207feea74631592a133d832931",
+    "bytes": 8469
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/recovery-integrated.log",
+    "git_blob_sha": "88e926d6bbd3b346cfaf7b66a1c2245189d08089",
+    "bytes": 2929
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/recovery-integrated.xml",
+    "git_blob_sha": "c153e3d4b143da5a1f21c6862d20dd85a60652c9",
+    "bytes": 7282
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/root-regressions.log",
+    "git_blob_sha": "7c582231f66079e2b81d24fabf4aa283c8bf36cd",
+    "bytes": 743
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/root-regressions.xml",
+    "git_blob_sha": "ecd22e45f7aa421953e682906d23b81ae3d7cbfc",
+    "bytes": 3444
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/session-command-proof-final.json",
+    "git_blob_sha": "76312d4009e9c7d9b179f4cc950b63c63c3b17ff",
+    "bytes": 1163
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/sources-reviewed-after.sha256",
+    "git_blob_sha": "7f07e7b3f21ca0cb79c9359d0f995f34bd7c2515",
+    "bytes": 1182
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/sources-reviewed-before.sha256",
+    "git_blob_sha": "7f07e7b3f21ca0cb79c9359d0f995f34bd7c2515",
+    "bytes": 1182
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/static-delivery.log",
+    "git_blob_sha": "1f5f344d054fae10f39140fb7199c99321d9190a",
+    "bytes": 19
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/static-final-provenance.log",
+    "git_blob_sha": "1f5f344d054fae10f39140fb7199c99321d9190a",
+    "bytes": 19
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/structured-summary-final.log",
+    "git_blob_sha": "3246d538a4ec8c366423b00d50d9a53a3f64f568",
+    "bytes": 79246
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/structured-summary-final.xml",
+    "git_blob_sha": "8371c5892c3541bf2132ff34fc7fc5a0e30f7328",
+    "bytes": 87898
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/structured-summary-second.log",
+    "git_blob_sha": "cef65fcd4b3dd6d8209ae89edf3b2cf20f9c7e49",
+    "bytes": 79238
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/structured-summary-second.xml",
+    "git_blob_sha": "f9f61ee5851df4ac63059c79992a93be788a1c33",
+    "bytes": 87866
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/structured-summary-third.log",
+    "git_blob_sha": "37b4b2c7932a596ef739c46d838aefd0084c300d",
+    "bytes": 179
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/structured-summary-third.xml",
+    "git_blob_sha": "79166d026639eccb10efee1d65c8f9a78c30e294",
+    "bytes": 9484
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/summary-budget.log",
+    "git_blob_sha": "81e6351ece876e69b061348e82518164ce3fba6b",
+    "bytes": 743
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/summary-budget.xml",
+    "git_blob_sha": "b461b2f715c7fec2316390dbe3dce60ac2efc2d5",
+    "bytes": 6841
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/summary-eeab-review.md",
+    "git_blob_sha": "63acb15067d0e6774e7a224cc9c0e902e68f267d",
+    "bytes": 1495
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/summary-invalid-proof-final.json",
+    "git_blob_sha": "c81e0433a80c88ca1947c219e9c59e4e94e86aa0",
+    "bytes": 442
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/summary-missing-sections-proof-after.json",
+    "git_blob_sha": "62d28b8945b04c3c1f1c8e26d18d945b4f607c0a",
+    "bytes": 434
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/summary-natural-short-proof-final.json",
+    "git_blob_sha": "2357b5efdebf568ea2fbd3e9a2daec7c56ae5407",
+    "bytes": 405
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/summary-valid-proof.json",
+    "git_blob_sha": "992b27b0aea36c19332b2f3e22449e237b59fce7",
+    "bytes": 291
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/targeted-reviewed.log",
+    "git_blob_sha": "cbf9ab42306ab77408ea91000afec5f990619cc6",
+    "bytes": 341
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/targeted-reviewed.xml",
+    "git_blob_sha": "5bbdcd8380ef890bf6bc3d6990d2cfff95995374",
+    "bytes": 32846
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/tool-retry-proof-final.json",
+    "git_blob_sha": "e5acde5c6c93a4838e8036271aedd970c5489269",
+    "bytes": 511
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/user-xml-after.sha256",
+    "git_blob_sha": "c27edaff02b9c037cce6011d9952a05549e56d6f",
+    "bytes": 273
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/user-xml-before.sha256",
+    "git_blob_sha": "c27edaff02b9c037cce6011d9952a05549e56d6f",
+    "bytes": 273
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/user-xml-compaction-proof.json",
+    "git_blob_sha": "2a371afdad4652e5fce0be30fda7d0b90047b053",
+    "bytes": 943
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/user-xml-compaction-proof.py",
+    "git_blob_sha": "7e83a47ba1559dcfc260317335a15f77c90578ef",
+    "bytes": 1942
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/user-xml-provenance-proof.json",
+    "git_blob_sha": "10e03c71255a54053ca713d1185afb76bbd19752",
+    "bytes": 1852
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/user-xml-provenance-proof.py",
+    "git_blob_sha": "e7e4754561e8f3e2cb699fa36f107f085c19ec29",
+    "bytes": 2025
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/user-xml-provenance-review.md",
+    "git_blob_sha": "e24f70cd1b1b6423ac24f6f743123b0e5bb1ba0a",
+    "bytes": 2447
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/user-xml-provenance.log",
+    "git_blob_sha": "98f9a8983b3610c0d60fdf0d978d3b9f3dd5238b",
+    "bytes": 179
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/user-xml-provenance.xml",
+    "git_blob_sha": "19cae951f5db3f6840950b31c83564df048bb45c",
+    "bytes": 9780
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/user-xml-tests.log",
+    "git_blob_sha": "643f45034054240ce91620c4caf27e73ce9059f5",
+    "bytes": 99
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/user-xml-tests.xml",
+    "git_blob_sha": "da3670e2fb73bf7610c242f9a5883ea65603029c",
+    "bytes": 3987
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/wheel-clean-install.json",
+    "git_blob_sha": "e48077c67311794db5958a517283cedcf583e46e",
+    "bytes": 2163
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/wheel-clean-install.log",
+    "git_blob_sha": "ee059d448bdd7122c10f33c0811f506d36eadfee",
+    "bytes": 10500
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/wheel-final-source-match.json",
+    "git_blob_sha": "123b39721b142fd33aad493257be4dff332b9927",
+    "bytes": 592
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/wheel-reinstall-delivery.log",
+    "git_blob_sha": "c1e6762cdff86c53eb1f4e2ceb1337082a2f0626",
+    "bytes": 488
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/wheel-reinstall-v3.log",
+    "git_blob_sha": "991150acc50c9b5c78dfd9a804e09986fd0d7ee4",
+    "bytes": 488
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/evidence/wheel-reinstall-v4.log",
+    "git_blob_sha": "c93f7d5a48e616077af96ae546c4ac86924e2ffb",
+    "bytes": 488
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/root-decisions.md",
+    "git_blob_sha": "8ef72724f986f95e6aab94b65139e66e9be4e6af",
+    "bytes": 6994
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-baseline-junit.xml",
+    "git_blob_sha": "d4eed1b0e21119ff88e76a3b48db9295939e4b6c",
+    "bytes": 37206
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-baseline.log",
+    "git_blob_sha": "bdc0ec38b26cc1fe7be6bbe12ef10e35d6baf57f",
+    "bytes": 27400
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-bash-rss.log",
+    "git_blob_sha": "ac3752403b8b23330499d0a39ad6701bd35ff6a6",
+    "bytes": 1537
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-bash-streaming-junit.xml",
+    "git_blob_sha": "b76128ef86e18752a150224e016deac857e34a6e",
+    "bytes": 6741
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-bash-streaming.log",
+    "git_blob_sha": "9d7d9b1cc32b2074a66bc3dd0c9ed8d46e4c5ad7",
+    "bytes": 813
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-cli-junit.xml",
+    "git_blob_sha": "2d8f5155aac30bff58b264542d6b9256a638f499",
+    "bytes": 7050
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-cli.log",
+    "git_blob_sha": "ef24f98a257cc919cc8a42d7290a760fbd713fbb",
+    "bytes": 6010
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-decisions.md",
+    "git_blob_sha": "33e587c96830d589d43a37bafc408a0f730973fa",
+    "bytes": 3162
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-existing-junit.xml",
+    "git_blob_sha": "f40c98276603a834a11b464c43d8b171a9a901f9",
+    "bytes": 34569
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-existing.log",
+    "git_blob_sha": "2ed99754f7005f3c0cb464eb8665d05ca55ab5cd",
+    "bytes": 25253
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-final-engineering.md",
+    "git_blob_sha": "f8053ac7f950432ba07eff25b6864c47562324c3",
+    "bytes": 7881
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-final-evidence.json",
+    "git_blob_sha": "b8cead2a2c59a8d5319513ff70ac8e48ec47ced2",
+    "bytes": 1366
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-focused-junit.xml",
+    "git_blob_sha": "8be44dcb3a9b01eac01233c822f64148e02bda5b",
+    "bytes": 2105
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-focused.log",
+    "git_blob_sha": "5633b48f527a9291acbd37eafcac33a05b5f7d8f",
+    "bytes": 743
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-integration-final-junit.xml",
+    "git_blob_sha": "b00fb7943fe253a92fbdd7e59ad4f7a94546b0dd",
+    "bytes": 14028
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-integration-final.log",
+    "git_blob_sha": "524b4d5e60bcd1b2c5b0649aa61d748135ccc61d",
+    "bytes": 6472
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-integration.md",
+    "git_blob_sha": "ca7f07252196adf212c1e4e76c26bf718d470884",
+    "bytes": 5107
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-junit.xml",
+    "git_blob_sha": "bca319a10265b20c14e4f1fd531efa960f49215f",
+    "bytes": 23274
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-manifest.json",
+    "git_blob_sha": "27ec2a97804f62558ee5418654a263e7580a71b4",
+    "bytes": 4113
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-migrated-junit.xml",
+    "git_blob_sha": "b07d5ba0615c79038c13f71027d2563f2831eac5",
+    "bytes": 11075
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-migrated.log",
+    "git_blob_sha": "26c47744224a8f77f64314745294882724450fc2",
+    "bytes": 824
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-rebase.log",
+    "git_blob_sha": "67d652c40e3fce477f6eda5a46bde1779f76851e",
+    "bytes": 742
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-spawn-junit.xml",
+    "git_blob_sha": "d20a56cce00f39f495e099873a36690a6df1e9cf",
+    "bytes": 1229
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-spawn.log",
+    "git_blob_sha": "003edf5afe58102a54d78ab2a50295cfe8b6389e",
+    "bytes": 742
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-stress.log",
+    "git_blob_sha": "cff0e7837d1729b4aae07caacd2d55f73174dea8",
+    "bytes": 7420
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-test-migration.md",
+    "git_blob_sha": "b2e43ff1d883e00201fc38dd8069bfb933534363",
+    "bytes": 3041
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-tests.log",
+    "git_blob_sha": "021fb90696dd3f53ddb0dd940d78c658b8afb79f",
+    "bytes": 904
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-worktree-junit.xml",
+    "git_blob_sha": "c77ccca97f562047f7c7972d404504c188db9877",
+    "bytes": 1021
+  },
+  {
+    "path": "docs/development/reliable-harness-20261105/state-worktree.log",
+    "git_blob_sha": "b8cfa751c2da4856cc1941a3c77b0d8b97286db2",
+    "bytes": 742
+  },
+  {
+    "path": "docs/development/superagent-workflow-fit-20261107/PLAN-FOR-AI.md",
+    "git_blob_sha": "878182b6faff8f97867da01466a0717d657c498b",
+    "bytes": 4726
+  },
+  {
+    "path": "docs/development/superagent-workflow-fit-20261107/PLAN-FOR-YOU.md",
+    "git_blob_sha": "fc711bdb42e13ac6f564a4217700108c4bfa93cf",
+    "bytes": 3349
+  }
+]
