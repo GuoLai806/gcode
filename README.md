@@ -2,6 +2,8 @@
 
 一个功能丰富、架构清晰的终端 AI 编码助手，从零构建，深度学习 Agent 架构。
 
+接手维护从 [GCode 项目记录](docs/development/gcode-takeover-20261118/README.md) 开始。
+
 ## 本轮工程升级（2026-11-06）
 
 主任务与子任务使用同一 Agent 执行循环；执行目录通过任务局部上下文传递，权限检查与文件 I/O 使用同一路径。运行、共享任务、邮箱、工具回执及 token 用量写入 SQLite WAL。结果不明的写操作会保留回执并停止后续写入，重启不自动重放。恢复核对入口为 `python -m gcode.runtime.recover --help`。
