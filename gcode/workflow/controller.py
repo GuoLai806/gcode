@@ -65,6 +65,10 @@ class WorkflowController:
             return
         if not unknown:
             self.data["active"] = None
+        elif self.data["active"] and self.data["active"]["stage"] == "IMPLEMENT":
+            for progress in self.data.get("worker_progress", {}).values():
+                if progress["status"] == "running":
+                    progress["status"] = "needs_inspection"
         self.data["reason"] = reason
         self.save(stage, reason, control=True)
 
@@ -86,7 +90,8 @@ class WorkflowController:
 
     def check_agent(self, agent):
         if agent.denials:
-            raise WorkflowBlocked("role tool permission denied: " + ", ".join(sorted(set(agent.denials))))
+            details = ", ".join(f"{name} ({reason})" for name, reason in sorted(agent.denials.items()))
+            raise WorkflowBlocked("role tool permission denied: " + details)
         if agent.last_stop_reason == "delivery_unknown":
             raise InterruptedError("a role tool outcome is unknown")
         if agent.last_stop_reason != "completed":
@@ -144,6 +149,11 @@ class WorkflowController:
         shared = self.tasks.create(ticket.id, ticket.task, assignee=agent.agent_id,
                                    blocked_by=[r["shared_task"] for r in dependencies])
         self.tasks.update(shared.id, status="in_progress")
+        self.data.setdefault("worker_progress", {})[ticket.id] = {
+            "actor": agent.agent_id, "attempt": self.data["active"]["id"], "workspace": str(path),
+            "status": "running", "started": time.time(), "shared_task": shared.id,
+        }
+        self.save("IMPLEMENT", f"worker {ticket.id} started")
         context = {
             "ticket": ticket.model_dump(), "scope": self.spec.scope, "request": self.spec.request,
             "acceptance": [c.model_dump() for c in self.spec.acceptance if c.id in ticket.acceptance_ids],
@@ -200,18 +210,34 @@ class WorkflowController:
             if not batch:
                 raise WorkflowBlocked("no runnable ticket")
             calls = [asyncio.create_task(self.worker(t, deps, previous.get(t.id))) for t, deps in batch]
+            results = []
+            errors = []
             try:
-                results = await asyncio.gather(*calls, return_exceptions=True)
+                for call in asyncio.as_completed(calls):
+                    try:
+                        result = await call
+                    except Exception as exc:
+                        errors.append(exc)
+                        continue
+                    self.data["workers"][result["ticket"]] = result
+                    self.data["worker_progress"][result["ticket"]]["status"] = (
+                        "tests_failed" if any(not r["passed"] for r in result["worker_tests"]) else "completed"
+                    )
+                    self.save("IMPLEMENT", "worker receipt committed", evidence=[result["id"]])
+                    results.append(result)
             finally:
                 for call in calls:
                     if not call.done():
                         call.cancel()
                 await asyncio.gather(*calls, return_exceptions=True)
-            if any(isinstance(r, BaseException) for r in results):
-                error = next((r for r in results if isinstance(r, InterruptedError)), None)
-                raise error or next(r for r in results if isinstance(r, BaseException))
-            completed.update({r["ticket"]: r for r in results})
-            self.save("IMPLEMENT", "worker receipts committed", evidence=[r["id"] for r in results])
+            if errors:
+                for progress in self.data.get("worker_progress", {}).values():
+                    if progress["status"] == "running":
+                        progress["status"] = "needs_inspection" if any(
+                            isinstance(e, InterruptedError) for e in errors
+                        ) else "failed"
+                self.save("IMPLEMENT", "worker batch partially failed")
+                raise next((e for e in errors if isinstance(e, InterruptedError)), errors[0])
             completed = self.data["workers"]
             failed = [r for r in results if any(not t["passed"] for t in r["worker_tests"])]
             if failed:
@@ -237,7 +263,8 @@ class WorkflowController:
                         or message.metadata != {"attempt": receipt["attempt"], "revision": self.revision}):
                     raise WorkflowBlocked("worker mailbox receipt missing or stale")
         claimed = self.mailbox.claim(self.lead, self.workflow_id)
-        received = {m.id for m in messages if m.id in available}
+        expected = {r["id"] for r in self.data["workers"].values()}
+        received = available.keys() & expected
         self.data["received"] = sorted(archived | received)
         self.save(self.row["stage"], "supervisor read worker receipts", evidence=sorted(received - archived))
         for message in claimed:
@@ -264,6 +291,8 @@ class WorkflowController:
         for test in tests:
             receipt = await self.roles.test(test, candidate, self.revision,
                                             self.data["active"]["id"], self.skill("test"))
+            self.save(self.row["stage"], f"test receipt recorded: {test.id}",
+                      evidence=[receipt["id"]])
             if receipt["delivery"] == "delivery_unknown":
                 raise InterruptedError("test command timed out or its outcome is unknown")
             if receipt["delivery"] != "delivered" or receipt["exit_code"] is None:
@@ -442,6 +471,29 @@ class WorkflowController:
                 pending.cancel()
                 await asyncio.gather(pending, return_exceptions=True)
 
+    def recover_worker_receipts(self):
+        active = self.data["active"]
+        if active["stage"] != "IMPLEMENT":
+            return
+        tickets = {t.id: t for t in self.tickets()}
+        for message in self.mailbox.read(self.lead):
+            if message.metadata != {"attempt": active["id"], "revision": self.revision}:
+                continue
+            result = json.loads(self.roles.artifacts.get(message.id))
+            ticket = result["ticket"]
+            if ticket in self.data["workers"]:
+                continue
+            if (ticket not in tickets or message.from_agent != result["actor"]
+                    or result["attempt"] != active["id"] or result["revision"] != self.revision):
+                raise WorkflowBlocked("cannot reconcile stale worker receipt")
+            self.repo.verify({k: result[k] for k in ("workspace", "commit", "tree", "branch")})
+            if not self.repo.changed(result["base"], result["commit"]) <= set(tickets[ticket].files):
+                raise WorkflowBlocked("cannot reconcile worker receipt outside ticket scope")
+            # Leave failed attempts for reviewed rework, even if their commit exists.
+            if any(not t["passed"] for t in result["worker_tests"]):
+                continue
+            self.data["workers"][ticket] = {**result, "id": message.id}
+
     async def run(self, retry_interrupted=False):
         handlers = {"REQUIREMENTS": self.requirements, "PLAN": self.plan, "IMPLEMENT": self.implement,
                     "TEST": self.test, "REVIEW": self.review, "INTEGRATE": self.integrate,
@@ -462,6 +514,7 @@ class WorkflowController:
                         self.hold("BLOCKED", "interrupted attempt needs explicit reconciliation", unknown=True)
                         return self.row
                     self.repo.clean_source(self.data["base"])
+                    self.recover_worker_receipts()
                     self.data["active"] = None
                     self.save(stage, "operator acknowledged interrupted work; never reuse its worktree", actor="operator")
                     retry_interrupted = False

@@ -43,12 +43,17 @@ class StageAgent(Agent):
     def __init__(self, *args, writable=(), **kwargs):
         super().__init__(*args, **kwargs)
         self.writable = set(writable)
-        self.denials = []
+        self.denials = {}
+
+    def _normalize_tool_call(self, call):
+        if not self.registry.is_enabled(call.tool_name):
+            self.denials.setdefault(call.tool_name, "tool is unavailable to this role")
+        return super()._normalize_tool_call(call)
 
     def _permission_decision(self, tool, arguments):
         effect = self._stage_permission(tool, arguments)
         if effect.effect != "allow":
-            self.denials.append(tool.name)
+            self.denials.setdefault(tool.name, effect.reason)
         return effect
 
     def _stage_permission(self, tool, arguments):
@@ -106,7 +111,8 @@ class Roles:
         agent = StageAgent(self.client, registry, self.provider.protocol,
                            work_dir=str(self.repo.root), permission_checker=checker,
                            context_window=self.provider.get_context_window(),
-                           max_iterations=24, writable=writable)
+                           max_iterations=24, writable=writable,
+                           system_prompt=self.role_prompt(writable))
         # Keep Agent journals and tool evidence outside candidate worktrees.
         agent.parent_id = self.workflow_id
         agent.session_id = agent.agent_id + "-" + uuid.uuid4().hex
@@ -115,6 +121,17 @@ class Roles:
         if skill:
             agent.activate_skill(skill["name"], skill["prompt"])
         return agent
+
+    @staticmethod
+    def role_prompt(writable):
+        base = ("You are one stage in the GCode development workflow. Use only the tools "
+                "declared for this call. Use exact repository-relative filenames. The harness "
+                "owns phase transitions, tests, Git and delivery. Finish only the assigned stage. ")
+        if writable:
+            return base + ("Read each existing file before editing. Write only the exact paths "
+                           "in your ticket. Do not edit tests outside your ticket or run shell commands.")
+        return base + ("You have read-only access. Answer using the requested output schema. "
+                       "Do not invoke a file write, shell command or additional agent.")
 
     def artifact(self, data):
         return self.artifacts.put(data)["artifact_id"]
@@ -128,18 +145,22 @@ class Roles:
             code = ("import unittest,os,sys\nsys.path.insert(0,os.getcwd())\n"
                     "result=unittest.main(module=None,exit=False).result\n"
                     "print('GCode tests executed:',result.testsRun-len(result.skipped))\n"
-                    "sys.exit(not result.wasSuccessful())")
+                    "sys.exit(not result.wasSuccessful() or bool(result.skipped or result.expectedFailures))")
             args = ["-c", code, "discover", "-s", case.path, "-p", "test*.py"]
         else:
             code = ("import pytest,os,sys\nsys.path.insert(0,os.getcwd())\n"
                     "class Evidence:\n"
                     "  passed=0\n"
+                    "  skipped=0\n"
+                    "  def pytest_collectreport(self,report):\n"
+                    "    self.skipped+=int(report.skipped)\n"
                     "  def pytest_runtest_logreport(self,report):\n"
                     "    self.passed+=int(report.when=='call' and report.passed)\n"
+                    "    self.skipped+=int(report.skipped or hasattr(report,'wasxfail'))\n"
                     "evidence=Evidence()\n"
                     "result=pytest.main(sys.argv[1:],plugins=[evidence])\n"
                     "print('GCode tests executed:',evidence.passed)\n"
-                    "sys.exit(result)")
+                    "sys.exit(result or bool(evidence.skipped))")
             args = ["-c", code, "-p", "no:cacheprovider", case.path]
         temp_root = self.repo.runtime / "test-tmp"
         temp_root.mkdir(mode=0o700, exist_ok=True)

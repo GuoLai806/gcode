@@ -15,7 +15,6 @@ from gcode.config import load_config
 from gcode.permissions import PermissionMode
 from gcode.runtime.artifacts import ArtifactStore
 from gcode.runtime.budget import TokenBudget
-from gcode.runtime.store import ConflictError
 
 from .controller import WorkflowController
 from .models import Spec
@@ -96,7 +95,7 @@ def runtime_directory(root):
 def output(row, store, repo, *, events=False):
     result = {k: v for k, v in row.items() if k != "snapshot"}
     snap = row["snapshot"]
-    for key in ("revision", "active", "round", "reason", "questions", "workers", "delivery",
+    for key in ("revision", "active", "round", "reason", "questions", "workers", "worker_progress", "delivery",
                 "feedback", "request_artifact", "requirements", "plan", "provider",
                 "held_stage", "final", "final_tests", "final_review"):
         if key in snap:
@@ -197,7 +196,7 @@ def main(argv):
                 row = asyncio.run(controller.run(getattr(args, "retry_interrupted", False)))
             output(row, store, repo)
             return 0 if row["stage"] == "COMPLETED" else 3
-    except (WorkflowBlocked, ValueError, yaml.YAMLError, OSError, ConflictError, RuntimeError) as exc:
+    except (ValueError, yaml.YAMLError, OSError, RuntimeError) as exc:
         # API/config validation uses redacted model and role metadata, never the credential.
         if args.action in {"start", "revise"} and type(exc).__name__ == "ValidationError":
             print("invalid workflow spec: " + str(exc.error_count()) + " validation error(s)", file=sys.stderr)

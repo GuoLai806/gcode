@@ -89,6 +89,12 @@ class WorkflowStore:
             source = current["stage"]
             if observe_control and current["control"]:
                 raise ConflictError("workflow control requested")
+            if clear_control and current["control"] in {"pause", "cancel"}:
+                target = "CANCELLED" if current["control"] == "cancel" else "PAUSED"
+                reason = f"operator requested {current['control']}"
+                actor = "operator"
+                data = {**data, "active": data.get("active") or current["snapshot"].get("active"),
+                        "reason": reason}
             allowed = NEXT.get(source, set())
             if source not in TERMINAL:
                 allowed = allowed | HOLD | {"CANCELLED", source}
@@ -98,6 +104,8 @@ class WorkflowStore:
                 allowed = allowed | {"REQUIREMENTS"}
             if target not in allowed:
                 raise ValueError(f"illegal workflow transition {source} -> {target}")
+            if target in {"COMPLETED", "AWAITING_APPROVAL"} and time.time() >= data["deadline"]:
+                raise TimeoutError("workflow timed out before final status commit")
             if target in HOLD and source not in HOLD:
                 data = {**data, "held_stage": source}
             version = row["version"] + 1

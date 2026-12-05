@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from abc import ABC, abstractmethod
 from typing import Any, AsyncIterator
+from urllib.parse import urlsplit
 
 from anthropic import AsyncAnthropic
 from openai import AsyncOpenAI
@@ -429,7 +430,10 @@ class OpenAICompatClient(LLMClient):
     def __init__(self, config: ProviderConfig) -> None:
         self.model = config.model
         self.max_output_tokens = config.get_max_output_tokens()
-        self._deepseek_thinking = config.thinking and config.model.startswith("deepseek-")
+        self._deepseek_thinking = (
+            config.thinking and config.model.startswith("deepseek-")
+            and urlsplit(config.base_url).hostname == "api.deepseek.com"
+        )
         api_key = config.resolve_api_key()
         if not api_key:
             raise AuthenticationError(
@@ -481,8 +485,10 @@ class OpenAICompatClient(LLMClient):
         import openai as _openai
 
         conversation.repair_tool_chain()
-        messages = build_chat_completion_messages(
-            conversation.get_messages(), deepseek_thinking=self._deepseek_thinking
+        history = conversation.get_messages()
+        messages = (
+            build_chat_completion_messages(history, deepseek_thinking=True)
+            if self._deepseek_thinking else build_chat_completion_messages(history)
         )
 
         # 如果有 system 消息则插入到消息列表头部。

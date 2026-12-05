@@ -49,9 +49,7 @@ class Repository:
         if any(not path.startswith(".gcode/") for path in entries):
             raise WorkflowBlocked("source checkout has local changes; they were left in place")
         # An untracked local manifest is normally in .gcode, never a tracked change.
-        if self.git("diff", "--quiet", "HEAD", ok=(0, 1)) or self.git(
-            "diff", "--name-only", "HEAD"
-        ):
+        if self.git("diff", "--name-only", "HEAD"):
             raise WorkflowBlocked("source checkout has tracked local changes")
         current = self.head(self.root)
         if base is not None and base != current:

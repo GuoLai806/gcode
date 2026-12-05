@@ -60,7 +60,11 @@ class WorktreeManager:
     def _run_git(
         self, args: list[str], cwd: str | None = None
     ) -> subprocess.CompletedProcess[str]:
-        env = {**os.environ, **GIT_ENV}
+        inherited = os.environ if self._inherit_local_setup else {
+            name: os.environ[name] for name in ("PATH", "HOME", "TMPDIR", "LANG", "LC_ALL")
+            if name in os.environ
+        }
+        env = {**inherited, **GIT_ENV}
         return subprocess.run(
             ["git"] + args,
             cwd=cwd or self.repo_root,

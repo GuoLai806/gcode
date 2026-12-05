@@ -333,6 +333,7 @@ class Agent:
         memory_manager: MemoryManager | None = None,
         hook_engine: HookEngine | None = None,
         max_total_tokens: int = 1_000_000,
+        system_prompt: str | None = None,
     ) -> None:
         self.client = (
             client.with_output_limit(client.max_output_tokens)
@@ -375,6 +376,7 @@ class Agent:
         self.instructions_content = instructions_content
         self.memory_manager = memory_manager
         self.hook_engine = hook_engine
+        self.system_prompt = system_prompt
         self._loop_count = 0
         self._extracting = False
         self._session_id: str = ""
@@ -829,7 +831,7 @@ class Agent:
             hook_prompts = (
                 self.hook_engine.get_prompt_messages() if self.hook_engine else None
             )
-            system = build_system_prompt(
+            system = self.system_prompt if self.system_prompt is not None else build_system_prompt(
                 hook_prompts=hook_prompts,
                 coordinator_mode=self.coordinator_mode,
                 agent_catalog=self._agent_catalog_list or None,

@@ -55,16 +55,20 @@ class MockModel:
                 self.toolcalls += 1
                 return None, ("ReadFile", {"file_path": f"{letter}.py"})
             self.arrived.set()
-            if self.variant == "crash":
+            if self.variant in {"crash", "pause"}:
                 time.sleep(2)
             wrong = self.variant == "always_bad" or (self.variant == "rework" and self.worker_count == 1)
-            target = "../unsafe.py" if self.variant == "scope" else f"{letter}.py"
+            denied = self.variant == "scope" or (self.variant == "partial" and letter == "b")
+            target = "../unsafe.py" if denied else f"{letter}.py"
             self.toolcalls += 1
             return None, ("WriteFile", {"file_path": target, "content": f"value = {0 if wrong else 2}\n"})
         if user.startswith("Independently review"):
             data = json.loads(user.split("\n")[1])
             if self.variant == "invalid":
                 return "PASS", None
+            if self.variant == "reviewer_write":
+                self.toolcalls += 1
+                return None, ("WriteFile", {"file_path": "a.py", "content": "value = 3\n"})
             return {
                 **{key: data[key] for key in ("workflow_id", "revision", "reviewer_id", "commit")},
                 "verdict": "pass",
@@ -81,7 +85,7 @@ class MockModel:
         return "Ordinary completion", None
 
     def ac(self):
-        return ["AC-001", "AC-002"] if self.variant == "team" else ["AC-001"]
+        return ["AC-001", "AC-002"] if self.variant in {"team", "partial"} else ["AC-001"]
 
 
 @pytest.fixture
@@ -150,14 +154,19 @@ def harness(tmp_path):
     specpath = tmp_path / "spec.yaml"
 
     def spec(merge="local-only", **options):
-        if model.variant == "team":
+        if model.variant in {"team", "partial"}:
             (repo / "checks/test_b.py").write_text((repo / "checks/test_a.py").read_text().replace("from a", "from b"))
             git(repo, "add", "checks/test_b.py")
             git(repo, "commit", "-qm", "add B acceptance")
+        if model.variant == "mixed_skip":
+            test = repo / "checks/test_a.py"
+            test.write_text(test.read_text() + "    @unittest.skip('not verified')\n    def test_required(self): pass\n")
+            git(repo, "add", "checks/test_a.py")
+            git(repo, "commit", "-qm", "test collection includes a skipped assertion")
         specpath.write_text(yaml.safe_dump({
             "request": "Make each module expose value 2.", "scope": "approved files only",
             "acceptance": [{"id": ac, "description": f"value for {ac} is 2"} for ac in model.ac()],
-            "writable_files": ["a.py", "b.py"] if model.variant == "team" else ["a.py"],
+            "writable_files": ["a.py", "b.py"] if len(model.ac()) == 2 else ["a.py"],
             "tests": [{"id": "suite", "path": "checks", "acceptance_ids": model.ac()}],
             "merge_policy": merge, **options,
         }))
@@ -197,6 +206,11 @@ def test_cli_real_loop_commits_tests_and_independent_review(harness, max_workers
     stages = list(dict.fromkeys(e["target"] for e in status["events"]))
     assert stages == ["REQUIREMENTS", "PLAN", "IMPLEMENT", "TEST", "REVIEW",
                       "INTEGRATE", "DELIVERY_GATE", "COMPLETED"]
+    if max_workers == 3:
+        reasons = [e["reason"] for e in status["events"]]
+        assert max(reasons.index(f"worker {name} started") for name in ("a", "b")) < reasons.index(
+            "worker receipt committed"
+        )
 
 
 @pytest.mark.parametrize(("variant", "reason"), [
@@ -204,6 +218,8 @@ def test_cli_real_loop_commits_tests_and_independent_review(harness, max_workers
     ("invalid", "schema"),
     ("scope", "permission denied"),
     ("inconsistent", "maximum rework"),
+    ("mixed_skip", "maximum rework"),
+    ("reviewer_write", "permission denied"),
 ])
 def test_early_final_and_bad_evidence_are_not_success(harness, variant, reason):
     model, _, spec, call = harness
@@ -274,3 +290,51 @@ def test_store_rejects_illegal_transition_and_stale_compare_and_swap(tmp_path):
         store.change(original, "PLAN", "duplicate")
     assert accepted["version"] == 1
     assert len(store.events(original["id"])) == 2
+
+
+def test_confirmed_worker_is_not_replayed_after_another_worker_fails(harness):
+    model, _, spec, call = harness
+    model.variant = "partial"
+    rc, blocked = call("start", "--mode", "dontAsk", "--spec", str(spec()))
+    assert (rc, blocked["stage"]) == (3, "BLOCKED"), blocked
+    assert set(blocked["workers"]) == {"a"}
+    assert blocked["worker_progress"]["b"]["status"] == "failed"
+    model.variant = "team"
+    rc, complete = call("resume", blocked["id"])
+    assert (rc, complete["stage"]) == (0, "COMPLETED"), complete
+    assert complete["workers"]["a"]["id"] == blocked["workers"]["a"]["id"]
+    assert model.worker_count == 3
+
+
+def test_active_pause_reports_worker_and_does_not_pass(harness):
+    model, _, spec, call = harness
+    model.variant = "pause"
+    proc = call("start", "--mode", "dontAsk", "--spec", str(spec()), background=True)
+    try:
+        assert model.arrived.wait(25)
+        ident = proc.stderr.readline().split()[-1]
+        _, status = call("status", ident, use_config=False)
+        assert status["worker_progress"]["a"]["status"] == "running"
+        call("pause", ident, use_config=False)
+        stdout, stderr = proc.communicate(timeout=10)
+        state = json.loads(stdout)
+        assert (proc.returncode, state["stage"]) == (3, "PAUSED"), stderr
+        assert state["worker_progress"]["a"]["status"] == "needs_inspection"
+        assert "delivery" not in state
+        _, terminal = call("cancel", ident, use_config=False)
+        assert terminal["stage"] == "CANCELLED"
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.communicate(timeout=5)
+
+
+def test_cancel_wins_over_concurrent_failure_and_stale_completion(tmp_path):
+    store = WorkflowStore(tmp_path / "runtime.sqlite3")
+    row = store.create({"revision": 1, "active": {"id": "in-progress"}})
+    store.control(row["id"], "cancel")
+    with pytest.raises(ConflictError, match="control"):
+        store.change(row, "PLAN", "stale advance", observe_control=True)
+    final = store.change(row, "BLOCKED", "worker timed out", clear_control=True)
+    assert final["stage"] == "CANCELLED"
+    assert final["snapshot"]["active"]["id"] == "in-progress"
