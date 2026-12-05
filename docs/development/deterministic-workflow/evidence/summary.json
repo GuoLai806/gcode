@@ -1,0 +1,46 @@
+{
+  "candidate_code": "c830af8",
+  "date": "2026-12-06",
+  "model": "deepseek-flash",
+  "thinking_effort": "high",
+  "concurrency_total": 6,
+  "per_arm_tokens": 120000,
+  "per_arm_seconds": 360,
+  "cases": 20,
+  "pairs_identity_verified": true,
+  "arms": {
+    "A": {
+      "delivered": 19,
+      "independent_checks_passed": 19,
+      "early_delivery": 19,
+      "omitted_test": 5,
+      "omitted_review": 19,
+      "final_integration_pass": 0,
+      "rework_rounds": 0,
+      "simulated_recoveries": 5,
+      "mean_tokens": 50912.2,
+      "mean_seconds": 23.738,
+      "median_seconds": 22.419,
+      "blocked_reasons": {
+        "role tool permission denied: EditFile (Not in the assigned write scope)": 1
+      }
+    },
+    "B": {
+      "delivered": 18,
+      "independent_checks_passed": 18,
+      "early_delivery": 0,
+      "omitted_test": 0,
+      "omitted_review": 0,
+      "final_integration_pass": 18,
+      "rework_rounds": 0,
+      "simulated_recoveries": 5,
+      "mean_tokens": 58820.25,
+      "mean_seconds": 25.829,
+      "median_seconds": 25.139,
+      "blocked_reasons": {
+        "role tool permission denied: WriteFile (Not in the assigned write scope)": 1,
+        "role tool permission denied: EditFile (Not in the assigned write scope)": 1
+      }
+    }
+  }
+}

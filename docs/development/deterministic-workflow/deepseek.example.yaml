@@ -1,0 +1,8 @@
+providers:
+  - name: deepseek-official
+    protocol: openai-compat
+    base_url: https://api.deepseek.com
+    model: deepseek-flash
+    thinking: true
+    max_output_tokens: 8192
+    # Set OPENAI_API_KEY in the invoking shell. Keep it out of YAML and Git.

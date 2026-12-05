@@ -1,0 +1,36 @@
+# Copy to .gcode/workflow.yaml in a clean Git repository and adapt it.
+request: Add shipping calculation and fix discounted pricing.
+scope: Change calculation implementation only.
+non_goals:
+  - Changing the trusted acceptance tests.
+acceptance:
+  - id: AC-001
+    description: Free shipping applies to orders of at least 100.
+  - id: AC-002
+    description: A 10 percent discount on 80 returns 72.
+writable_files:
+  - shipping.py
+  - pricing.py
+tests:
+  - id: shipping-acceptance
+    runner: pytest
+    path: tests/test_shipping.py
+    acceptance_ids: [AC-001]
+    worker: true
+    timeout: 60
+  - id: pricing-acceptance
+    runner: pytest
+    path: tests/test_pricing.py
+    acceptance_ids: [AC-002]
+    worker: true
+    timeout: 60
+max_workers: 3
+max_rework_rounds: 3
+max_schema_retries: 2
+timeout_seconds: 900
+merge_policy: manual
+# Optional trusted Markdown files using GCode skill front matter.
+# skills:
+#   requirements: .gcode/skills/my-requirements/SKILL.md
+#   review: .gcode/skills/my-review/SKILL.md
+#   test: .gcode/skills/my-testing/SKILL.md

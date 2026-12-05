@@ -20,6 +20,12 @@ gcode --cu-config /absolute/path/to/private-cu-config.json
 
 详细决定、测试、迁移和回退见 [用户版交付说明](docs/development/reliable-harness-20261105/PLAN-FOR-YOU.md) 与 [执行版](docs/development/reliable-harness-20261105/PLAN-FOR-AI.md)。旧功能列表描述原有接口，不代表三种团队后端或每种操作系统均完成本轮验收。
 
+## 确定性研发工作流
+
+使用 `gcode workflow start --spec PATH` 显式启用研发模式。控制器要求带版本的需求验收、受信测试、独立评审与集成验证，记录每个阶段和提交的真实证据。
+
+[使用说明、配置和实施记录](docs/development/deterministic-workflow/README.md)
+
 ## 特性
 
 ### 智能 Agent 系统
