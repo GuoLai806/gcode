@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 import yaml
+from gcode.runtime.artifacts import ArtifactStore
 
 
 def fixture(root, workers):
@@ -86,6 +87,11 @@ def main():
             row["diff_text"] = subprocess.check_output(
                 ["git", "show", "--format=", row["delivery"]["commit"]], cwd=repo, text=True
             )
+        if row.get("final_tests"):
+            artifacts = ArtifactStore(repo / ".gcode/runtime/artifacts")
+            row["final_test_logs"] = {
+                receipt["id"]: artifacts.get(receipt["log"]).decode() for receipt in row["final_tests"]
+            }
         args.output.write_text(json.dumps(row, ensure_ascii=False, indent=2))
         print(json.dumps({k: row[k] for k in ("stage", "reason", "exit_code") if k in row}))
         return result.returncode

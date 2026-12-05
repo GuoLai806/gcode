@@ -199,6 +199,7 @@ def test_cli_real_loop_commits_tests_and_independent_review(harness, max_workers
     assert len(row["workers"]) == (2 if max_workers == 3 else 1)
     assert row["delivery"]["commit"] == row["final_review"]["commit"]
     assert row["final_tests"][0]["exit_code"] == 0
+    assert row["final_review"]["acceptance_results"][0]["evidence_ids"] == [row["final_tests"][0]["id"]]
     assert row["final_review"]["reviewer_id"] not in {r["actor"] for r in row["workers"].values()}
     assert (repo / "a.py").read_text() == "value = 1\n"
     assert "value = 2" in git(repo, "show", f"{row['delivery']['commit']}:a.py")
@@ -338,3 +339,17 @@ def test_cancel_wins_over_concurrent_failure_and_stale_completion(tmp_path):
     final = store.change(row, "BLOCKED", "worker timed out", clear_control=True)
     assert final["stage"] == "CANCELLED"
     assert final["snapshot"]["active"]["id"] == "in-progress"
+
+
+@pytest.mark.asyncio
+async def test_resuming_after_failed_worker_test_cannot_advance_to_team_test():
+    from gcode.workflow.controller import WorkflowController
+
+    runner = WorkflowController.__new__(WorkflowController)
+    receipt = {"id": "durable-failed-test", "passed": False, "acceptance_ids": ["AC-001"]}
+    runner.data = {"workers": {"a": {"worker_tests": [receipt]}}}
+    next_stage = []
+    runner.finish = lambda stage, reason, *evidence: next_stage.append((stage, evidence))
+    await runner.implement()
+    assert next_stage == [("REWORK", ("durable-failed-test",))]
+    assert runner.data["feedback"]["acceptance"] == ["AC-001"]
