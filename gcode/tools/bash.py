@@ -90,6 +90,9 @@ class Bash(Tool):
     params_model = Params
     category = "command"
 
+    def __init__(self, *, command_environment: dict[str, str] | None = None) -> None:
+        self._command_environment = command_environment
+
     @staticmethod
     async def _pump(reader, capture):
         try:
@@ -157,6 +160,7 @@ class Bash(Tool):
                     cwd=str(context.cwd) if context else None,
                     stdout=asyncio.subprocess.PIPE,
                     stderr=asyncio.subprocess.PIPE,
+                    env=self._command_environment,
                     **options,
                 )
             )

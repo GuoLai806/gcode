@@ -207,7 +207,9 @@ def build_openai_input(messages: list[Message]) -> list[dict[str, Any]]:
     return result
 
 
-def build_chat_completion_messages(messages: list[Message]) -> list[dict[str, Any]]:
+def build_chat_completion_messages(
+    messages: list[Message], *, deepseek_thinking: bool = False
+) -> list[dict[str, Any]]:
     """OpenAI Chat Completions 格式。
 
     - 用户消息：{"role": "user", "content": "..."}
@@ -264,6 +266,14 @@ def build_chat_completion_messages(messages: list[Message]) -> list[dict[str, An
                 result.append({"role": "user", "content": m.content})
         else:
             result.append({"role": m.role, "content": m.content})
+        if deepseek_thinking and m.role == "assistant" and not m.tool_results:
+            reasoning = "".join(
+                block.thinking for block in m.thinking_blocks or []
+                if block.signature == "deepseek-chat"
+            )
+            if m.tool_uses:
+                result[-1]["content"] = m.content or ""
+            result[-1]["reasoning_content"] = reasoning
     return result
 
 

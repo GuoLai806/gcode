@@ -41,10 +41,12 @@ class WorktreeManager:
         symlink_directories: list[str] | None = None,
         worktree_dir: str | None = None,
         owner_lease_seconds: float = 30.0,
+        inherit_local_setup: bool = True,
     ) -> None:
         if owner_lease_seconds <= 0:
             raise ValueError("owner lease must be positive")
         self._owner_lease_seconds = owner_lease_seconds
+        self._inherit_local_setup = inherit_local_setup
         self.repo_root = repo_root
         self.symlink_directories = symlink_directories or []
         self.worktree_dir = worktree_dir or str(
@@ -362,8 +364,9 @@ class WorktreeManager:
                     raise WorktreeError("cannot resolve base commit")
                 Path(self.worktree_dir).mkdir(parents=True, exist_ok=True)
                 # -b fails if the branch exists; never reset a pre-existing branch.
+                options = [] if self._inherit_local_setup else ["-c", "core.hooksPath=/dev/null"]
                 result = self._run_git(
-                    ["worktree", "add", "-b", branch, wt_path, base.stdout.strip()]
+                    options + ["worktree", "add", "-b", branch, wt_path, base.stdout.strip()]
                 )
                 if result.returncode != 0:
                     raise WorktreeError(
@@ -384,11 +387,12 @@ class WorktreeManager:
                     },
                 }
                 self._write_json(manifest, record)
-                perform_post_creation_setup(
-                    self.repo_root,
-                    wt_path,
-                    symlink_directories=self.symlink_directories,
-                )
+                if self._inherit_local_setup:
+                    perform_post_creation_setup(
+                        self.repo_root,
+                        wt_path,
+                        symlink_directories=self.symlink_directories,
+                    )
                 wt = Worktree(
                     name=name,
                     path=wt_path,

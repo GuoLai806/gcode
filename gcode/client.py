@@ -429,6 +429,7 @@ class OpenAICompatClient(LLMClient):
     def __init__(self, config: ProviderConfig) -> None:
         self.model = config.model
         self.max_output_tokens = config.get_max_output_tokens()
+        self._deepseek_thinking = config.thinking and config.model.startswith("deepseek-")
         api_key = config.resolve_api_key()
         if not api_key:
             raise AuthenticationError(
@@ -480,7 +481,9 @@ class OpenAICompatClient(LLMClient):
         import openai as _openai
 
         conversation.repair_tool_chain()
-        messages = build_chat_completion_messages(conversation.get_messages())
+        messages = build_chat_completion_messages(
+            conversation.get_messages(), deepseek_thinking=self._deepseek_thinking
+        )
 
         # 如果有 system 消息则插入到消息列表头部。
         if system:
@@ -495,6 +498,10 @@ class OpenAICompatClient(LLMClient):
         }
         if tools:
             kwargs["tools"] = self._convert_tools(tools)
+        if self._deepseek_thinking:
+            kwargs["reasoning_effort"] = "high"
+            kwargs["extra_body"] = {"thinking": {"type": "enabled"}}
+        reasoning = []
 
         # 用于累积 streaming tool call 的状态。Chat Completions 流按
         # tool_calls 列表中的位置索引下发 delta，我们按索引跟踪每个进行中的调用。
@@ -532,6 +539,11 @@ class OpenAICompatClient(LLMClient):
                         "tool_calls": "tool_use",
                     }.get(choice.finish_reason, choice.finish_reason)
                 delta = choice.delta
+
+                if self._deepseek_thinking and delta:
+                    piece = getattr(delta, "reasoning_content", None)
+                    if piece:
+                        reasoning.append(piece)
 
                 # --- 文本内容 ---
                 if delta and delta.content:
@@ -572,6 +584,8 @@ class OpenAICompatClient(LLMClient):
                             )
                         active_calls.clear()
 
+            if self._deepseek_thinking and reasoning:
+                yield ThinkingComplete(thinking="".join(reasoning), signature="deepseek-chat")
             yield StreamEnd(
                 stop_reason=finish_reason, usage_valid=bool(final_usage), **final_usage
             )

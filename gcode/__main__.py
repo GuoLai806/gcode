@@ -27,6 +27,11 @@ def _positive_tokens(value: str) -> int:
 
 
 def main() -> None:
+    if sys.argv[1:2] == ["workflow"]:
+        from gcode.workflow.cli import main as workflow_main
+
+        raise SystemExit(workflow_main(sys.argv[2:]))
+
     # 先确保 .gcode/ 目录存在，否则下面写 debug.log 会因目录不存在而崩溃
     Path(".gcode").mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
