@@ -24,7 +24,7 @@ gcode --cu-config /absolute/path/to/private-cu-config.json
 
 - [记忆管理](docs/development/issue-1-memory/verification.md)　交互模式下用 `/memory list` 查看来源，用户偏好常驻，项目知识按需召回。筛选可能增加一次模型请求。
 - [主管委派桌面任务](docs/development/issue-2-delegation/usage.md)　用 `--cu-config` 和 `--delegate-cu` 为指定工人授权一项桌面任务。普通单 Agent 仍可单独使用 `--cu-config`。
-- [进度记录对照实验](docs/development/issue-3-progress/report.md)　比较原始记录、程序维护的进度表和模型报告，保留现有默认流程。
+- [进度实验的独立判题与交付结果](docs/development/issue-3-progress/hard/results.md)　分别查看 Grid、USACO 和 AtCoder 的代码通过率与实际交付率。[旧六工单](docs/development/issue-3-progress/report.md)仅用于回放流程异常。
 
 ## 特性
 

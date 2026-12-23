@@ -1,6 +1,6 @@
-# Grid 备用集 · 程序归纳
+# Grid 程序归纳实验
 
-仅供后备实验。来源为 [ARC-AGI-2 官方仓库固定提交](https://github.com/arcprize/ARC-AGI-2/tree/f3283f727488ad98fe575ea6a5ac981e4a188e49)，许可 Apache-2.0。[冻结清单](grid.json) 记录源归档摘要、顺序摘要、题目和示例摘要及统一说明。原网格、官方源码和模型答案不随仓库发布。
+[实跑结果与局限](results.md)。来源为 [ARC-AGI-2 官方仓库固定提交](https://github.com/arcprize/ARC-AGI-2/tree/f3283f727488ad98fe575ea6a5ac981e4a188e49)，许可 Apache-2.0。[冻结清单](grid.json) 记录源归档摘要、顺序摘要、题目和示例摘要及统一说明。原网格、官方源码和模型答案不随仓库发布。
 
 ## 固定选题
 
@@ -19,4 +19,16 @@ python -B -m scripts.rebuild_grid "$ARCHIVE" "$DATA"
 python -B -m pytest -q tests/test_grid.py tests/test_hard_judge.py tests/test_hard_progress.py tests/test_hard_worker.py
 ```
 
-若启用，沿用 [formal v2 协议](protocol.md) 的首次作答共享、主管决策、独立评审、预算以及并发设置，协议标识为 `grid-progress-v2`。仅使用 `--split formal` 和独立输出目录，避免复用其他任务的缓存。离线预检使用替代工人核对模型可见数据的字段和示例摘要，真实题集只走公开判题。留出判定路径用合成案例测试。
+本次沿用 [formal v2 协议](protocol.md) 的首次作答共享、主管决策、独立评审、预算以及并发设置，协议标识为 `grid-progress-v2`。仅使用 `--split formal` 和独立输出目录，避免复用其他任务的缓存。离线预检使用替代工人核对模型可见数据的字段和示例摘要，真实题集只走公开判题。留出判定路径用合成案例测试。
+
+## 运行 A 组
+
+下列命令用于新的独立实验。先按上文准备题库，使用支持沙箱的 macOS 环境，将 `OUT` 设为新的私有目录。前两条会使用 `DEEPSEEK_API_KEY` 发出付费请求，第三条只对冻结的程序本地计分。公开摘要不能代替原始冻结记录。
+
+```sh
+python -B -m scripts.hard_progress --data "$DATA" --out "$OUT" --split formal --stage initial
+python -B -m scripts.hard_progress --data "$DATA" --out "$OUT" --split formal --stage arm --arm A
+python -B -m scripts.hard_progress --data "$DATA" --out "$OUT" --split formal --stage score --arm A
+```
+
+核对 `$OUT/formal/A/score.json` 的 `summary` 和 `tickets`。首稿和最终代码都需通过两侧测试，缺稿仍计入全样本分母。
