@@ -110,11 +110,31 @@ class Trial:
             if case["id"] != key or set(case) != {"id", "title", "statement", "public"}:
                 raise ValueError("Invalid public problem")
             self.cases[f"{i:03}"] = case
+        self.parallel_batches = 2 if args.split == "formal" else 1
+        self.schedule = ({"parallel_batches": self.parallel_batches, "score_max_sandboxes": WIDTH}
+                         if args.split == "formal" else {})
         pin(self.root / "manifest.json", {
+            **self.schedule,
             "protocol": PROTOCOL, "mode": mode, "keys": keys, "width": WIDTH,
             "cases": {t: digest(c) for t, c in self.cases.items()},
         })
         self.blocked = False
+
+    async def gather(self, *tasks):
+        # Mark the first failure before a sibling can enqueue its next model call.
+        # Keep all already dispatched work alive through receipt persistence.
+        async def guarded(task):
+            try:
+                return await task
+            except Exception:
+                self.blocked = True
+                raise
+
+        results = await asyncio.gather(*(guarded(t) for t in tasks), return_exceptions=True)
+        for result in results:
+            if isinstance(result, BaseException):
+                raise result
+        return results
 
     async def step(self, name, request, invoke):
         """Claim once before dispatch. Interrupted or ambiguous work is never reissued."""
@@ -127,7 +147,7 @@ class Trial:
                 raise RuntimeError(f"Input mismatch for {name}")
         else:
             if self.blocked and not name.endswith("/samples"):
-                raise RuntimeError("Account unavailable, stopped new dispatches")
+                raise RuntimeError("Account unavailable or request failed, stopped new dispatches")
             try:
                 folder.mkdir(parents=True)
             except FileExistsError:
@@ -146,8 +166,10 @@ class Trial:
             save(receipt, result)
             (folder / "pending.json").unlink()
             print(name, result["status"], result.get("tokens"), flush=True)
-            if any(c.get("status") in ("http_401", "http_402") or c.get("http") in (401, 402)
-                   for c in [result, *result.get("calls", [])]):
+            if (any(c.get("status") in ("http_401", "http_402") or c.get("http") in (401, 402)
+                    for c in [result, *result.get("calls", [])])
+                    or any(c.get("status") not in (None, "ok") and not c.get("usage")
+                           and c.get("http") in (None, 200) for c in result.get("calls", []))):
                 self.blocked = True
         return result
 
@@ -233,7 +255,7 @@ class Trial:
                        "samples": tickets[t]["samples"]}
             return await self.ask("reviews/" + digest(payload), REVIEW, payload)
 
-        replies = await asyncio.gather(*(review(t) for t in tickets))
+        replies = await self.gather(*(review(t) for t in tickets))
         reviews = dict(zip(tickets, replies))
         opinions = {t: decision(model_output(r), 1) for t, r in reviews.items()}
         records["final"] = await self.ask(
@@ -252,7 +274,7 @@ class Trial:
         return {"tickets": rows, "calls": records, "report": report}
 
     async def batch(self, arm, tickets):
-        candidates = dict(zip(tickets, await asyncio.gather(*(self.solve(t) for t in tickets))))
+        candidates = dict(zip(tickets, await self.gather(*(self.solve(t) for t in tickets))))
         first = await self.assess(arm, tickets[0], 1, candidates, {})
         rounds = [first]
         repairs = {
@@ -260,7 +282,7 @@ class Trial:
             if row["choice"]["action"] == "rework"
         }
         if repairs:
-            replies = await asyncio.gather(*(
+            replies = await self.gather(*(
                 self.solve(t, arm, candidates[t]["answer"]["source"], guidance)
                 for t, guidance in repairs.items()
             ))
@@ -283,16 +305,17 @@ class Trial:
                     shared[f"{t}/{step}"] = digest(read(path))
             pin(self.root / "shared.json", shared)
         batches = []
-        for i in range(0, len(tickets), WIDTH):
-            batch = tickets[i:i + WIDTH]
+        groups = [tickets[i:i + WIDTH] for i in range(0, len(tickets), WIDTH)]
+        for i in range(0, len(groups), self.parallel_batches):
+            wave = groups[i:i + self.parallel_batches]
             if stage == "initial":
-                await asyncio.gather(*(self.solve(t) for t in batch))
+                await self.gather(*(self.solve(t) for batch in wave for t in batch))
             else:
-                batches.append(await self.batch(arm, batch))
+                batches.extend(await self.gather(*(self.batch(arm, batch) for batch in wave)))
             if self.blocked:
-                raise RuntimeError("Account unavailable, stopped new dispatches")
+                raise RuntimeError("Account unavailable or request failed, stopped new dispatches")
         if stage == "arm":
-            pin(self.root / arm / "frozen.json", {"arm": arm, "batches": batches,
+            pin(self.root / arm / "frozen.json", {**self.schedule, "arm": arm, "batches": batches,
                                                   "digest": digest(batches)})
 
     async def score(self, arm):
@@ -305,11 +328,13 @@ class Trial:
 
         results = {t: {"id": self.cases[t]["id"], "attempts": []} for t in ids}
         costs = []
+        phases = []
         seen_review, seen_hidden = set(), set()
         for batch in batches:
+            start = len(costs)
             for group in batch:
                 rows = group["tickets"]
-                private = await asyncio.gather(*(
+                private = await self.gather(*(
                     self.grade(t, row["candidate"]["answer"]["source"], private=True)
                     for t, row in rows.items()
                 ))
@@ -367,12 +392,46 @@ class Trial:
                 cost["seconds"] = sum(value for name, value in cost.items() if name.endswith("_seconds"))
                 costs.append(cost)
 
+            window = costs[start:]
+            initial = window[0]["worker_seconds"]
+            hidden = sum(c["hidden_seconds"] for c in window)
+            phases.append({"tickets": window[0]["tickets"], "initial": initial, "score": hidden,
+                           "arm": sum(c["seconds"] for c in window) - initial - hidden})
+
         summary = summarize(results, costs)
+        if self.schedule:
+            summary["timing"] = timing(phases, self.parallel_batches)
+            summary["review_pair"] = review_pair([r["attempts"][0] for r in results.values()])
         pin(directory / "score.json", {"arm": arm, "frozen": frozen["digest"],
                                        "tickets": results, "batches": costs, "summary": summary})
         compare(self.root)
         print(json.dumps(summary, ensure_ascii=False))
         return summary
+
+
+def timing(phases, parallel_batches):
+    totals = {"initial": 0, "arm": 0, "score": sum(b["score"] for b in phases)}
+    for i in range(0, len(phases), parallel_batches):
+        wave = phases[i:i + parallel_batches]
+        for stage in ("initial", "arm"):
+            totals[stage] += max(b[stage] for b in wave)
+    return {"stages": totals, "seconds": sum(totals.values()), "batches": phases}
+
+
+def review_pair(rows):
+    counts = dict(valid=0, corrected=0, harmed=0, missing=0, no_truth=0)
+    for row in rows:
+        if row["passed"] is None or row["hidden"]["status"] == "no_source":
+            counts["no_truth"] += 1
+        elif "missing" in (row["initial"], row["review"], row["decision"]):
+            counts["missing"] += 1
+        else:
+            counts["valid"] += 1
+            before = (row["initial"] == "accept") == row["passed"]
+            after = (row["decision"] == "accept") == row["passed"]
+            counts["corrected"] += after and not before
+            counts["harmed"] += before and not after
+    return counts | {"net": counts["corrected"] - counts["harmed"]}
 
 
 def elapsed(receipt):

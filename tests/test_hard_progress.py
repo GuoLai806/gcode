@@ -165,3 +165,93 @@ def test_account_failure_freezes_queue_and_retains_failure(tmp_path):
     root = fake.run("initial")
     assert len(fake.solves) == 4 and fake.solves[-1][0] == "four"
     assert read(root / "shared/001/solve/result.json")["status"] == "http_402"
+
+
+def test_formal_waves_and_pairing(tmp_path, monkeypatch):
+    from scripts.hard_progress import REVIEW, timing, review_pair
+
+    class Waves(Paired):
+        active_reviews = peak_reviews = 0
+
+        async def ask(self, system, payload, *, max_tokens):
+            if system == REVIEW:
+                self.active_reviews += 1
+                self.peak_reviews = max(self.peak_reviews, self.active_reviews)
+                await asyncio.sleep(0.01)
+                self.active_reviews -= 1
+            return await super().ask(system, payload, max_tokens=max_tokens)
+
+    fake = Waves(tmp_path)
+    fake.args.split = "formal"
+    keys = ["one", "two", "three", "four", "five", "six", "seven"]
+    (tmp_path / "formal.json").write_text(json.dumps(keys))
+    active = peak = 0
+    grade = Trial.grade
+
+    async def track(self, ticket, source, private=False, arm="shared"):
+        nonlocal active, peak
+        if private:
+            active += 1
+            peak = max(active, peak)
+            await asyncio.sleep(0)
+            active -= 1
+        return await grade(self, ticket, source, private, arm)
+
+    monkeypatch.setattr(Trial, "grade", track)
+    root = fake.run("initial")
+    assert fake.maximum == 6
+    fake.run("arm", "B")
+    assert fake.peak_reviews == 6
+    frozen = read(root / "B/frozen.json")
+    assert frozen["parallel_batches"] == read(root / "manifest.json")["parallel_batches"] == 2
+    assert [list(batch[0]["tickets"]) for batch in frozen["batches"]] == [
+        ["001", "002", "003"], ["004", "005", "006"], ["007"],
+    ]
+    fake.run("score", "B")
+    assert peak == 3
+    sizes = len(fake.solves), len(fake.prompts), len(fake.hidden)
+    for stage in ("initial", "arm", "score"):
+        fake.run(stage, "B" if stage != "initial" else None)
+    assert sizes == (len(fake.solves), len(fake.prompts), len(fake.hidden))
+    stats = read(root / "B/score.json")["summary"]
+    assert stats["tokens"] == 9 * 10 + (9 + 4 * 3) * 2
+    assert stats["seconds"] > stats["timing"]["seconds"] > 0
+    assert stats["review_pair"] == dict(valid=7, corrected=1, harmed=1, net=0, missing=0, no_truth=0)
+    phases = [dict(initial=8, arm=1, score=2), dict(initial=3, arm=5, score=1),
+              dict(initial=2, arm=3, score=4)]
+    assert timing(phases, 1)["seconds"] == 29
+    assert timing(phases, 2)["stages"] == dict(initial=10, arm=8, score=7)
+    good = dict(initial="accept", review="rework", decision="rework", passed=False, hidden={"status": "wrong_answer"})
+    assert review_pair([good, good | {"review": "missing"}, good | {"passed": None},
+                        good | {"hidden": {"status": "no_source"}}]) == dict(
+        valid=1, corrected=1, harmed=0, net=1, missing=1, no_truth=2,
+    )
+
+
+@pytest.mark.parametrize("failure", ["exception", "http_401"])
+def test_formal_drains_inflight_and_stops_next_wave(tmp_path, failure):
+    class Broken(Fixture):
+        async def solve(self, case, work, *, prior, feedback):
+            reply = await super().solve(case, work, prior=prior, feedback=feedback)
+            if case["id"] == "4":
+                if failure == "exception":
+                    raise ValueError("worker failed")
+                reply.update(status=failure, calls=[{"http": 401}])
+            else:
+                await asyncio.sleep(0.01)
+            return reply
+
+    fake = Broken(tmp_path)
+    fake.args.split = "formal"
+    (tmp_path / "formal.json").write_text(json.dumps(list("1234567")))
+    with pytest.raises((RuntimeError, ValueError)):
+        fake.run("initial")
+    shared = fake.args.out / "formal/shared"
+    assert len(fake.solves) == 6 and not (shared / "007").exists()
+    for i in (1, 2, 3, 5, 6):
+        assert read(shared / f"{i:03}/solve/result.json")["source"] == str(i)
+    if failure == "exception":
+        assert (shared / "004/solve/failure.json").exists()
+        with pytest.raises(RuntimeError, match="Pending or unknown"):
+            fake.run("initial")
+        assert len(fake.solves) == 6
