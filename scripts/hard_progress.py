@@ -4,15 +4,16 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from dataclasses import asdict
 import hashlib
 import json
 import os
 from pathlib import Path
 import time
 
+from scripts.hard_worker import EFFORT, FORMAL, MODEL, PILOT
+
 WIDTH = 3
-PROTOCOL = "atcoder-progress-v1"
-ASK_LIMIT = 8192
 
 
 def digest(value):
@@ -110,12 +111,18 @@ class Trial:
             if case["id"] != key or set(case) != {"id", "title", "statement", "public"}:
                 raise ValueError("Invalid public problem")
             self.cases[f"{i:03}"] = case
-        self.parallel_batches = 2 if args.split == "formal" else 1
-        self.schedule = ({"parallel_batches": self.parallel_batches, "score_max_sandboxes": WIDTH}
-                         if args.split == "formal" else {})
+        formal = args.split == "formal"
+        self.limits = FORMAL if formal else PILOT
+        self.parallel_batches = 2 if formal else 1
+        self.schedule = {
+            "model": MODEL, "reasoning_effort": EFFORT, "thinking": "enabled",
+            "limits": asdict(self.limits), "parallel_batches": self.parallel_batches,
+            "max_concurrent": self.parallel_batches * WIDTH, "score_max_sandboxes": WIDTH,
+        } if formal else {}
         pin(self.root / "manifest.json", {
             **self.schedule,
-            "protocol": PROTOCOL, "mode": mode, "keys": keys, "width": WIDTH,
+            "protocol": "atcoder-progress-v2" if formal else "atcoder-progress-v1",
+            "mode": mode, "keys": keys, "width": WIDTH,
             "cases": {t: digest(c) for t, c in self.cases.items()},
         })
         self.blocked = False
@@ -194,7 +201,7 @@ class Trial:
         async def run(folder):
             work = folder / "work"
             work.mkdir(mode=0o700)
-            return await self.worker.solve(case, work, prior=prior, feedback=feedback)
+            return await self.worker.solve(case, work, prior=prior, feedback=feedback, limits=self.limits)
 
         name = f"{arm}/{ticket}/solve"
         answer = await self.step(name, [case, prior, feedback], run)
@@ -205,9 +212,10 @@ class Trial:
     async def ask(self, name, prompt, payload):
         async def run(folder):
             save(folder / "input.json", {"system": prompt, "payload": payload})
-            return await self.worker.ask(prompt, payload, max_tokens=ASK_LIMIT)
+            return await self.worker.ask(prompt, payload, max_tokens=self.limits.ask_max_tokens,
+                                         timeout=self.limits.timeout)
 
-        return await self.step(name, [prompt, payload, ASK_LIMIT], run)
+        return await self.step(name, [prompt, payload, self.limits.ask_max_tokens], run)
 
     async def assess(self, arm, batch, number, candidates, previous):
         prefix = f"{arm}/batch-{batch}/round-{number}"

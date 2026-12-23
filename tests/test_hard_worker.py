@@ -78,3 +78,33 @@ async def test_ask(monkeypatch):
     assert result["output"] == {"ok": 1} and result["tokens"] == 10
     assert "json_object" in sent[0] and "secret-sentinel" not in str(result)
     assert (await ask("give JSON", {}))["status"] == "invalid_json"
+
+
+async def test_formal_limits_and_retry_free_timeout(monkeypatch, tmp_path):
+    from scripts.hard_worker import FORMAL, PILOT
+
+    sent = provider(monkeypatch, tool("WriteFile"), dict(content="done"), cost=65000)
+    post = httpx.AsyncClient.post
+    requests = []
+
+    async def capture(self, url, **kwargs):
+        requests.append((self.timeout.read, kwargs["json"]))
+        if len(requests) > 2:
+            raise httpx.ReadTimeout("timeout")
+        return await post(self, url, **kwargs)
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", capture)
+    result = await solve(CASE, tmp_path, limits=FORMAL)
+    assert result["status"] == "ok" and len(sent) == 2
+    assert result["budget"]["max_total_tokens"] == 262144
+    assert result["budget"]["observed_total"] == 130000
+    for profile in (PILOT, FORMAL):
+        reply = await ask("unchanged", {"value": 1}, max_tokens=profile.ask_max_tokens,
+                          timeout=profile.timeout)
+        assert reply["status"] == "ReadTimeout" and len(reply["calls"]) == 1
+    assert [(t, r["max_tokens"]) for t, r in requests] == [
+        (1800, 65536), (1800, 65536), (600, 8192), (1800, 32768),
+    ]
+    assert requests[2][1]["messages"] == requests[3][1]["messages"]
+    assert all(r["model"] == "deepseek-flash" and r["reasoning_effort"] == "high"
+               and r["thinking"] == {"type": "enabled"} for _, r in requests)

@@ -17,7 +17,10 @@ class Fixture:
     def public_case(self, data, key):
         return dict(id=key, title=key, statement="problem", public=[{"input": "1", "output": "2"}])
 
-    async def solve(self, case, work, *, prior, feedback):
+    async def solve(self, case, work, *, prior, feedback, limits):
+        assert (limits.solve_max_tokens, limits.solve_budget, limits.timeout, limits.max_turns) == (
+            (65536, 262144, 1800, 4) if self.args.split == "formal" else (24576, 64000, 600, 4)
+        )
         assert not list(work.iterdir())
         self.solves.append((case["id"], feedback))
         self.active += 1
@@ -42,6 +45,8 @@ def test_initial_resume_and_interruption(tmp_path):
     fake = Fixture(tmp_path)
     root = fake.run("initial")
     assert fake.maximum == 3 and not fake.hidden
+    assert set(read(root / "manifest.json")) == {"protocol", "mode", "keys", "width", "cases"}
+    assert read(root / "manifest.json")["protocol"] == "atcoder-progress-v1"
     assert read(root / "shared/001/solve/result.json")["source"] == "one"
     fake.run("initial")
     assert len(fake.solves) == 3
@@ -56,9 +61,10 @@ class Paired(Fixture):
         super().__init__(root)
         self.prompts = []
 
-    async def ask(self, system, payload, *, max_tokens):
+    async def ask(self, system, payload, *, max_tokens, timeout):
         from scripts import hard_progress as hp
 
+        assert (max_tokens, timeout) == ((32768, 1800) if self.args.split == "formal" else (8192, 600))
         assert "secret" not in json.dumps(payload)
         self.prompts.append(system)
         accept = dict(action="accept", evidence="bound")
@@ -132,8 +138,8 @@ def test_missing_decision_and_bad_reference(tmp_path):
     from scripts.hard_progress import REPORT, FINAL
 
     class Invalid(Paired):
-        async def ask(self, system, payload, *, max_tokens):
-            reply = await super().ask(system, payload, max_tokens=max_tokens)
+        async def ask(self, system, payload, *, max_tokens, timeout):
+            reply = await super().ask(system, payload, max_tokens=max_tokens, timeout=timeout)
             if system.startswith(FINAL):
                 reply["output"]["003"] = {"action": "accept"}
             if system == REPORT and "003" in reply["output"]:
@@ -151,8 +157,8 @@ def test_missing_decision_and_bad_reference(tmp_path):
 
 def test_account_failure_freezes_queue_and_retains_failure(tmp_path):
     class Account(Fixture):
-        async def solve(self, case, work, *, prior, feedback):
-            reply = await super().solve(case, work, prior=prior, feedback=feedback)
+        async def solve(self, case, work, *, prior, feedback, limits):
+            reply = await super().solve(case, work, prior=prior, feedback=feedback, limits=limits)
             if case["id"] == "one":
                 reply.update(status="http_402", calls=[{"http": 402}], source="")
             return reply
@@ -173,13 +179,13 @@ def test_formal_waves_and_pairing(tmp_path, monkeypatch):
     class Waves(Paired):
         active_reviews = peak_reviews = 0
 
-        async def ask(self, system, payload, *, max_tokens):
+        async def ask(self, system, payload, *, max_tokens, timeout):
             if system == REVIEW:
                 self.active_reviews += 1
                 self.peak_reviews = max(self.peak_reviews, self.active_reviews)
                 await asyncio.sleep(0.01)
                 self.active_reviews -= 1
-            return await super().ask(system, payload, max_tokens=max_tokens)
+            return await super().ask(system, payload, max_tokens=max_tokens, timeout=timeout)
 
     fake = Waves(tmp_path)
     fake.args.split = "formal"
@@ -203,6 +209,12 @@ def test_formal_waves_and_pairing(tmp_path, monkeypatch):
     fake.run("arm", "B")
     assert fake.peak_reviews == 6
     frozen = read(root / "B/frozen.json")
+    manifest = read(root / "manifest.json")
+    assert manifest["protocol"] == "atcoder-progress-v2"
+    assert manifest["limits"] == frozen["limits"] == dict(
+        solve_max_tokens=65536, solve_budget=262144, ask_max_tokens=32768, timeout=1800, max_turns=4,
+    )
+    assert manifest["max_concurrent"] == 6 and manifest["score_max_sandboxes"] == 3
     assert frozen["parallel_batches"] == read(root / "manifest.json")["parallel_batches"] == 2
     assert [list(batch[0]["tickets"]) for batch in frozen["batches"]] == [
         ["001", "002", "003"], ["004", "005", "006"], ["007"],
@@ -231,8 +243,8 @@ def test_formal_waves_and_pairing(tmp_path, monkeypatch):
 @pytest.mark.parametrize("failure", ["exception", "http_401"])
 def test_formal_drains_inflight_and_stops_next_wave(tmp_path, failure):
     class Broken(Fixture):
-        async def solve(self, case, work, *, prior, feedback):
-            reply = await super().solve(case, work, prior=prior, feedback=feedback)
+        async def solve(self, case, work, *, prior, feedback, limits):
+            reply = await super().solve(case, work, prior=prior, feedback=feedback, limits=limits)
             if case["id"] == "4":
                 if failure == "exception":
                     raise ValueError("worker failed")

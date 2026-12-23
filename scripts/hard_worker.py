@@ -1,4 +1,5 @@
 """Issue #3 live adapter. Only public problems and model-produced solutions."""
+from dataclasses import dataclass
 import hashlib
 import json
 import os
@@ -18,7 +19,19 @@ from gcode.tools.file_state_cache import FileStateCache
 from gcode.tools.read_file import ReadFile
 from gcode.tools.write_file import WriteFile
 
+@dataclass(frozen=True)
+class Limits:
+    solve_max_tokens: int
+    solve_budget: int
+    ask_max_tokens: int
+    timeout: int
+    max_turns: int = 4
+
+
+PILOT = Limits(24576, 64000, 8192, 600)
+FORMAL = Limits(65536, 262144, 32768, 1800)
 MODEL = "deepseek-flash"
+EFFORT = "high"
 SYSTEM = (
     "Solve the programming problem in Python 3 using stdin/stdout and the standard library. "
     "Write the complete solution to solution.py with WriteFile. Only solution.py is accessible. "
@@ -32,8 +45,8 @@ def encode(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True)
 
 
-async def request(messages, limit, calls, **options):
-    body = dict(model=MODEL, reasoning_effort="high", thinking={"type": "enabled"},
+async def request(messages, limit, calls, *, timeout, **options):
+    body = dict(model=MODEL, reasoning_effort=EFFORT, thinking={"type": "enabled"},
                 messages=messages, max_tokens=limit, **options)
     record = dict(model=MODEL, input_sha256=hashlib.sha256(encode(body).encode()).hexdigest(),
                   max_tokens=limit, tokens=0, status="missing_key")
@@ -42,7 +55,7 @@ async def request(messages, limit, calls, **options):
     try:
         if not os.getenv("DEEPSEEK_API_KEY"):
             return
-        async with httpx.AsyncClient(trust_env=False, timeout=600) as client:
+        async with httpx.AsyncClient(trust_env=False, timeout=timeout) as client:
             response = await client.post(
                 "https://api.deepseek.com/chat/completions",
                 headers={"Authorization": "Bearer " + os.environ["DEEPSEEK_API_KEY"]}, json=body,
@@ -73,11 +86,12 @@ async def request(messages, limit, calls, **options):
         record["seconds"] = perf_counter() - start
 
 
-async def ask(system: str, payload: dict, *, max_tokens: int = 8192) -> dict:
+async def ask(system: str, payload: dict, *, max_tokens: int = PILOT.ask_max_tokens,
+              timeout: int = PILOT.timeout) -> dict:
     calls = []
     message = await request(
         [{"role": "system", "content": system}, {"role": "user", "content": encode(payload)}],
-        max_tokens, calls, response_format={"type": "json_object"},
+        max_tokens, calls, timeout=timeout, response_format={"type": "json_object"},
     )
     record = calls[0]
     output = {}
@@ -94,7 +108,8 @@ async def ask(system: str, payload: dict, *, max_tokens: int = 8192) -> dict:
 
 
 class _WorkerClient:
-    def __init__(self, task):
+    def __init__(self, task, limits):
+        self.limits = limits
         self.calls = []
         # Keep provider reasoning only in memory for tool continuation, never in checkpoints.
         self.messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": task}]
@@ -106,7 +121,8 @@ class _WorkerClient:
                 "Saved solution.py" if result.content.startswith("Successfully wrote to ") else result.content
             )
             self.messages.append(dict(role="tool", tool_call_id=result.tool_use_id, content=content))
-        message = await request(self.messages, 24576, self.calls,
+        message = await request(self.messages, self.limits.solve_max_tokens, self.calls,
+                                timeout=self.limits.timeout,
                                 tools=OpenAICompatClient._convert_tools(tools))
         record = self.calls[-1]
         usage = record.get("usage", {})
@@ -147,7 +163,8 @@ class _SolutionOnly(PermissionChecker):
         return super().check(tool, arguments)
 
 
-async def solve(case: dict, work: Path, *, prior: str = "", feedback: str = "") -> dict:
+async def solve(case: dict, work: Path, *, prior: str = "", feedback: str = "",
+                limits: Limits = PILOT) -> dict:
     start = perf_counter()
     work = work.resolve()
     work.mkdir(exist_ok=True, parents=True)
@@ -160,13 +177,13 @@ async def solve(case: dict, work: Path, *, prior: str = "", feedback: str = "") 
         "public": [{k: item[k] for k in ("input", "output")} for item in case["public"]],
         "revision": bool(prior), "feedback": feedback,
     })
-    client = _WorkerClient(task)
+    client = _WorkerClient(task, limits)
     state = FileStateCache()
     tools = ToolRegistry()
     for tool in (ReadFile, WriteFile):
         tools.register(tool(file_state_cache=state))
-    agent = Agent(client, tools, "openai-compat", str(work), max_iterations=4,
-                  max_total_tokens=64000, permission_checker=_SolutionOnly(work))
+    agent = Agent(client, tools, "openai-compat", str(work), max_iterations=limits.max_turns,
+                  max_total_tokens=limits.solve_budget, permission_checker=_SolutionOnly(work))
     summary = ""
     try:
         summary = await agent.run_to_completion(task)
