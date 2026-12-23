@@ -184,10 +184,39 @@ def build_teammate_tools(
     return registry
 
 
+# Shell commands and opaque extensions can forward operations to a device.
+# Project work remains available even when no device is connected.
+COORDINATOR_WORKER_TOOLS = (
+    frozenset(
+        {
+            "ReadFile",
+            "WriteFile",
+            "EditFile",
+            "Glob",
+            "Grep",
+            "ToolSearch",
+            "LoadSkill",
+            "TodoWrite",
+            "SyntheticOutput",
+            "NotebookEdit",
+        }
+    )
+    | TEAMMATE_COORDINATION_TOOLS
+)
+
+
+class _CoordinatorRegistry(ToolRegistry):
+    def register(self, tool):
+        if tool.name not in COORDINATOR_MODE_ALLOWED_TOOLS:
+            raise PermissionError("Coordinator cannot register execution tools")
+        super().register(tool)
+
+
 def apply_coordinator_filter(registry: ToolRegistry) -> ToolRegistry:
-    all_tools = {t.name: t for t in registry.list_tools()}
-    filtered = ToolRegistry()
-    for name, tool in all_tools.items():
-        if name in COORDINATOR_MODE_ALLOWED_TOOLS:
+    filtered = _CoordinatorRegistry()
+    for tool in registry.list_tools():
+        if tool.name in COORDINATOR_MODE_ALLOWED_TOOLS and registry.is_enabled(
+            tool.name
+        ):
             filtered.register(tool)
     return filtered

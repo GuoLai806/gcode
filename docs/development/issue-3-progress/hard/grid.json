@@ -1,0 +1,279 @@
+{
+  "revision": "f3283f727488ad98fe575ea6a5ac981e4a188e49",
+  "protocolSha256": "3724ffb3e96a1efada888d7679b5528c9f1cd96e135625e817b6bdd78d750515",
+  "source": "https://github.com/arcprize/ARC-AGI-2",
+  "archiveSha256": "c3f9f6975d8432133419fd0e1677c42289666517af4e6f83d8a291690e14d49f",
+  "statement": "Infer one general transformation of a rectangular color grid from the provided example input/output pairs. The same unknown rule applies to every example and to new inputs. Write a Python program that reads one grid from standard input and prints the transformed grid to standard output. Do not hard-code sample answers.\n\nA grid starts with two integers H W (height and width), followed by H lines, each containing exactly W space-separated integers. Each cell is a color label from 0 to 9. Rows are ordered from top to bottom and columns from left to right. Both dimensions are between 1 and 30. Use the same format for the output grid, including its dimensions, which may differ from those of the input. Print only the grid. The program is run separately for each input.",
+  "tasks": [
+    {
+      "id": "grid-001",
+      "orderSha256": "0267879cab9fb99eab2b373e70ec8eedccf642eca2bd66fbcb1969bdded4c52d",
+      "sourceSha256": "04ece93cf75494479434e8522c2760cceeb6717089747f08da8c5df1ca324aed",
+      "caseSha256": "17775ab9c4ca50dbbd071351122efe399b153bb8490133f3aad73662d666eb42",
+      "publicTestsSha256": "6fdaaca31e71816afb8bc58ab26335290634c58c146f2441f5d10458ae4e1c43",
+      "publicTests": 3,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-002",
+      "orderSha256": "052519bbe8664c7239d1a6fffd2c8ba016edb400840739aa18b8364066c15592",
+      "sourceSha256": "abe27da7e36becbe4a5531c5aab803c119f43421d574e2858eb2b640a5122676",
+      "caseSha256": "701308e59cd397a7aa1ba020f4079d3ea4ace83610a73c0e6fb48ab71c7ba0b2",
+      "publicTestsSha256": "e5c2304c9ed8e64e5702aa197ae3fb4cd0cf525d206cee8382d4822dd16b32f2",
+      "publicTests": 3,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-003",
+      "orderSha256": "069cbb9c691e238074f611e5aec04d0d426a548f8871de0b757a9a28b29ed050",
+      "sourceSha256": "d60899b860e1aabfc67235bae8528d50de05dc583d622d611e2cee5c06bd3329",
+      "caseSha256": "a862d71dc2f94a0d9329d118fe40c65488e26e0a4d56f1b18fc574cf051013a2",
+      "publicTestsSha256": "ee0d1a7ae2363a149b6a1cf57dfbe69cde95cac06583c1889b9587697bd93a9f",
+      "publicTests": 2,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-004",
+      "orderSha256": "0a480b51301d52d7fc9e2c19b14b617fdb2875dddd9afd680b85dd1f8bfc257d",
+      "sourceSha256": "1ef21aa0c54570c7b47bc794b7e03b3dfd6b457790d0b798a0cadb7f977ec01a",
+      "caseSha256": "0273eae7c972c94c6b5ed9a6caed03e335150b12b0999d0dd4f03d8dede250a7",
+      "publicTestsSha256": "4b31fa2d828ebdc28fdc5bf006195a776a1e93a1f8f5f1a3991742cc155b9fb6",
+      "publicTests": 3,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-005",
+      "orderSha256": "0b48a40584eb43401fe86817fbdabaf40fc87ddfd41824a6b9e6726d19e2692d",
+      "sourceSha256": "827ac7f0209e7d8b4880c009396aee3fdb8857cd92ec8abcbf2e049c931c7a8d",
+      "caseSha256": "6133bfded59328a2c5597a55a5a65d7df0c185d7dd8d6d136b531fbd0c48a69d",
+      "publicTestsSha256": "defe18ee121adda47b431cb179d08c4c7638c497bb829d13d97ec853c97aa791",
+      "publicTests": 3,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-006",
+      "orderSha256": "0c14e1aa656e9730f51104b9b560ac45fdf2fe0e30a1277cb77673e50375f993",
+      "sourceSha256": "dcb10fe306e986e2454aed5ed4af53ec37ab197d48010f1a848d32ace1f78ae2",
+      "caseSha256": "e7e510c50daa4977b54f1232928097d44881c2d2cd01d605178049172ad36105",
+      "publicTestsSha256": "6cdacf8392287d6155ce9341a3495e228b9df53ecc5082eefe8b5e907e9a7f80",
+      "publicTests": 3,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-007",
+      "orderSha256": "0c704ac1a585b6b7c98b2b4ca4e6b1fe49b100d2227d7d38a806f0368a0b16ca",
+      "sourceSha256": "7da7b2d0539bc9c30ffe89067ff7d161356d5917f247d46fbd8f8b1b8e3256d2",
+      "caseSha256": "31f5ad622035adffafad1ca1d1f2e90efd2c46f5f1157ab0182be66555535170",
+      "publicTestsSha256": "8e0aed20884d2c998ead34ac3f37d573357c6811b23c40c0eabb398e47138acc",
+      "publicTests": 6,
+      "privateTests": 2
+    },
+    {
+      "id": "grid-008",
+      "orderSha256": "0c76cb67873f93f2b2335b5579d2b20081c1d5e6aab0bdeb8f3c82eabf91b4bf",
+      "sourceSha256": "ac6764748e25a0814dec0405e69fcaacc839c9de1c2bf0a05d41a397db29f21d",
+      "caseSha256": "1341803ab98ee708f6b7d0d85a88dbc81e4990263c95922314e3bd4a03d99abc",
+      "publicTestsSha256": "f0ab732a17ca3b40735de4d2b3055ef56e0b99161dea31ac10165713458ee70e",
+      "publicTests": 2,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-009",
+      "orderSha256": "0e18ed71b7b50bef622da7f15f68a7413a2d15e95aeda5234de25196d2cd00c7",
+      "sourceSha256": "2f91c4b3c7acc7d98c23ec63b78b68a254db321f2d14b709fb21572aba30d22a",
+      "caseSha256": "f5310a1e424e04d145cfc080cb7d9f092aff5404c9dc38a6854467e88717c8f5",
+      "publicTestsSha256": "1a6dde6390f1d3e354c03f33b67893efaf73ed6f2821f529ee2f03a5225aca5b",
+      "publicTests": 4,
+      "privateTests": 2
+    },
+    {
+      "id": "grid-010",
+      "orderSha256": "15db7ed30e75f544e127ee9bfd05d4833e470a37e6ce46531c7caccfa918da6d",
+      "sourceSha256": "004cb1b5fdb4017fe82cab3971c7650a13bc45674a2ad38d2ba6176663ff05b6",
+      "caseSha256": "57666d7d1efe7597501d29c7f942c55aae566182a9982bdd6bc2605fd6dd0554",
+      "publicTestsSha256": "2fb8f23ad5fe1ff96c3e2b4bfb22df1c66074c05d5df5f89b69aea2bca76e4e7",
+      "publicTests": 4,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-011",
+      "orderSha256": "1a4f0d58f09fb867842b8c9b73eb295443198d2dcc0b433750f8f20e0eddb575",
+      "sourceSha256": "f0dae5cab3d34eeb2a1a795814e1aa9c886f2d8d7aa419e2626e8bb63a4526e6",
+      "caseSha256": "562c6fe348060ff43549c505612ac817a7a33435b14083032c77fe4ea7509eab",
+      "publicTestsSha256": "223f583d46cc535e29d6e3595dc0fb88efabfd3d2c2123c38567a21216b93438",
+      "publicTests": 3,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-012",
+      "orderSha256": "1b6b3fc954d53a656268600fb897e0df05731dbf43c3ddfd84dd70e2c08ca705",
+      "sourceSha256": "9771cdba8ae826c806220bef4fe457bdd6e2ca36c0a17c2f186980616258f7dc",
+      "caseSha256": "08c24faf35d2759b216175e06de11aebfa222dcb4af002db4566fb91217fb096",
+      "publicTestsSha256": "524a1ddbb3213c75961da74be99b4690530ac2785a35438bb7fd930b246a7b94",
+      "publicTests": 3,
+      "privateTests": 2
+    },
+    {
+      "id": "grid-013",
+      "orderSha256": "1e0c3cd4bd928546e4e6eebb46bd5345d3cf927d09b8d8a526c9ce436cbf39f8",
+      "sourceSha256": "6c0cfc6738179e4d9be15b1dc5d0722a4bcaa65c305344a05675a63de962eb61",
+      "caseSha256": "0a3502b12adf28f8d9dd4c5166d986079b2536cdec6c4c8722a675937eea2fa3",
+      "publicTestsSha256": "824b8b778e19ea0852dfc162d4fd6e4f853918c8c96b840ec834e13e58239dd2",
+      "publicTests": 3,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-014",
+      "orderSha256": "1e5e686ff2474f03de7399197a041837a4f0a0b95519d9e63a53aaf578e40642",
+      "sourceSha256": "f518663f6e8dc7aa48c85bf638bcc6e97a0d9803e1db57473d74a3dc734c75e8",
+      "caseSha256": "b1d724ea53e83d56af9b5eae5a6dffe4fbcf2493d825900694cf9dc0d78d7325",
+      "publicTestsSha256": "c2a2ca9950f7c614639c97cdfbbb780ccb19e05c53a937b865c5c0118d2c59f6",
+      "publicTests": 4,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-015",
+      "orderSha256": "1eabbf2f86de2e1144afd8ccbc5f39278a50ad0c39c0336b7eab5f3eb40cc152",
+      "sourceSha256": "8586c4800ee0ed6bc7c332960a3e08138d0ff08d45cf3f968d57b74b098e6c20",
+      "caseSha256": "2f192b346f4590298ed4f3871ec6834226276b1347eafeda1c886d3bf8f25436",
+      "publicTestsSha256": "9603f0feeb1c677341bf1ddcad1de4df31ef914705348d92a7b4cc9834ec8768",
+      "publicTests": 2,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-016",
+      "orderSha256": "1f842d8c648992135491cf8019296339d764a5ca2e99964cf264ebf8ec64b6ac",
+      "sourceSha256": "dff1db9465b3e652b4b8cc41c21e62edea960a66fd3027be624c2d97d15e9c9f",
+      "caseSha256": "19aebfacf78d70c4af54de1f8df1f95357c78b8da76b6506a042d7d395d0e4a4",
+      "publicTestsSha256": "49fb0900f5383eb2f8bb4dd5da1e84bdd2647f3508e9c1102f72d0679ea486b3",
+      "publicTests": 3,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-017",
+      "orderSha256": "2236467ddf89b81121ecb3b07495af9857b6a7bafbb4c761a9db6973d24677b6",
+      "sourceSha256": "828e0bd53edb60933d4157bd1d81960a25d5c8b4ca2494b9a6e9733834bb6625",
+      "caseSha256": "bdfa7975f995c47094808383f41380effa98c78d5028ee7d530030c6e7788cc3",
+      "publicTestsSha256": "cf5e5b0f5458f04dfced6aa41af171cc1e1d264872daaec8207885abb48a17d7",
+      "publicTests": 3,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-018",
+      "orderSha256": "23fba005a428ee4f3a810da3dde3e4e63b3aa894c8b34fb181f6ca302c30992f",
+      "sourceSha256": "003a5aa2fd4fc0a7e1b5717557e2fb30318ea6a2ee1fd15b277486fa2e0bfe1c",
+      "caseSha256": "49372c1d71e87138d6f77648cfb765cc360659e9a7b47a13ca33b39f2f28ffc8",
+      "publicTestsSha256": "64604667efee3528cd41a03e01408dafcb5c6f22c4fbcdcc4a329a38df125840",
+      "publicTests": 2,
+      "privateTests": 2
+    },
+    {
+      "id": "grid-019",
+      "orderSha256": "2686a60de36dbe1d9b3d19c4d88e4f9b52d0b753835569d30ba9d75d18704265",
+      "sourceSha256": "4fe774b6715daf0ebad7fb28b7d011a81f97e790fde87472b9a5905f8595086f",
+      "caseSha256": "ba21d2cc7ba1734d8ba87373853788fca474f934fb02e6c17c20e6390582037f",
+      "publicTestsSha256": "fe1cf742c906c0c22e04497a44274f66223c30ae6e93e424d1f32e3cc3e29d30",
+      "publicTests": 3,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-020",
+      "orderSha256": "28d1bd4faf8a2c7262acfeeaee6c521ee6025897050e40a21cc335085197274d",
+      "sourceSha256": "2c22d278e6ffbfe37bf3cec566dcf0d5a1aea2b9c731da781ffabbc85c97119c",
+      "caseSha256": "876ec7e2d01fc00bfd177b162dc3f950e7bfa26bdaee2bc917229336aeb7c37c",
+      "publicTestsSha256": "863941ef80fa5a1597b1b98c4023321fef4a0a4d187a484e723fccac73137928",
+      "publicTests": 3,
+      "privateTests": 2
+    },
+    {
+      "id": "grid-021",
+      "orderSha256": "2a97b3cf266490328fbeaeaf7d245148084b369c9e4abdbb4a736a85d04c94ac",
+      "sourceSha256": "f73b7e3fd06c6372952385dbadf5c472afbbaf7e9307c8b582dfe0b97fc5983b",
+      "caseSha256": "17de370957ffb0dc115d92c4c2f47e107cdd3bed6e7653b10650d85ed7c69bbd",
+      "publicTestsSha256": "473ed98351c6e5a87bcc5cdc76bc71455e76397260e4c4cda912fb2a5c4b00df",
+      "publicTests": 3,
+      "privateTests": 2
+    },
+    {
+      "id": "grid-022",
+      "orderSha256": "2ec3c31a7cfd7f0c71a0f84824d4cd089bb981ee5d2f31c94bb53bef6a150e95",
+      "sourceSha256": "ef5cff390a2c72b3963db7c53e3754b9dab8ce228040dbfae82f167cf1dad78e",
+      "caseSha256": "bd0891baf7fa5f4039675b22c2f272f1b3de2b9515d9464de6296c5ea7110ed9",
+      "publicTestsSha256": "5bc83785c4b3617a855f09e7d5c74eadff1b809181f50eed483277f19c7fbdc5",
+      "publicTests": 2,
+      "privateTests": 2
+    },
+    {
+      "id": "grid-023",
+      "orderSha256": "2fa88db9bf4ca18f662a753fe836f6ae9b59140c1f1c75a8bdab4bae89243585",
+      "sourceSha256": "c198163ea8bcecd4cc51ebf387d40260bea919ec7ef608e8f86dec63817b5da6",
+      "caseSha256": "5d6bf5bfd80c2825393908896f1aeb2ef8d3f41cc7748a0edf9e5ee081e30e69",
+      "publicTestsSha256": "7011c3d5adcf1ab35a929bdab1b8b10e31cf214d7a8e8f9113edea2c2345d6c2",
+      "publicTests": 3,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-024",
+      "orderSha256": "2fce7953757039edca1e845498c57dcdab7457595943d1eaf31d7a5f583fc92c",
+      "sourceSha256": "3f5aa09965590ce9d8567ee07c91f8b33be4d8caa796a2c1094a2a65e28fafe1",
+      "caseSha256": "a5ee550c2a0a5cc11c60a7350a718e07d0fa4036aa02d98f5c9e87b1c01a0051",
+      "publicTestsSha256": "32f36073bf239241477fe2ff7da1dddd446201847b868cafadc6c7382d071769",
+      "publicTests": 3,
+      "privateTests": 2
+    },
+    {
+      "id": "grid-025",
+      "orderSha256": "34d4501deec9eb726b80356457258533d56f23ead66cf1f55deca1a1008cac65",
+      "sourceSha256": "af2f80ef912f6b83ef74aa7ff789cd0e20541a6aa641a90051b533b42262f369",
+      "caseSha256": "05f6c6e8e94d479a1185e9737f8f3f8ebe56278d9c49ec491261600780a3f31a",
+      "publicTestsSha256": "c7d0714fdbf9d04546f5cfeeea85251a575f08b76e64e62086b757c14401eefa",
+      "publicTests": 2,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-026",
+      "orderSha256": "48e055d5737a40c89a3798dc8f0d91e9cb3da47360070e511db4c7b56fc80feb",
+      "sourceSha256": "6052e670d8d44ba6198558bc493e4094a741834e5a7471bc3fedfd65f00320ef",
+      "caseSha256": "aaa837bf90f24873421d33b47506e3aa2056876aca3e930c8e29cf57d13b19ce",
+      "publicTestsSha256": "c458aa4805f8ae014dbabd3325d67507f2d92831deb4b396ddbb37be9e9722d0",
+      "publicTests": 4,
+      "privateTests": 2
+    },
+    {
+      "id": "grid-027",
+      "orderSha256": "48ff39e63bbff5ab20546fc7109fbe1c757cb3d7210dd5cb6ff42d40069ecce3",
+      "sourceSha256": "f343e17da1332380b19aec0baa73b721f79ffbc87221671aded2592c0d1edd7d",
+      "caseSha256": "97f9ff3de993e1360d2b4ed49e86e7c383d1cc3c2e6b6ce5eaba8c19845ac73b",
+      "publicTestsSha256": "656277a7bfda8dcdff503cd6f5726c32266f7eeff4772ae2f0b9cde888eddbc3",
+      "publicTests": 2,
+      "privateTests": 2
+    },
+    {
+      "id": "grid-028",
+      "orderSha256": "498bf3b7270ecc25486fa2497221ecf863e4366aa563d508bfe90571b0923c23",
+      "sourceSha256": "170dd7bf7575b4c8baa142c5cd6760b31656a268a0a47d1e0680f285c6d5894d",
+      "caseSha256": "b2fcf2c314a3caaf2be070a437d98a770e938597b3d63cac988665ee7e2e35f8",
+      "publicTestsSha256": "af1d4b87607ba35bf4dab1c893aeefb848bebda5945b97ba5cb6a559dff98fbb",
+      "publicTests": 3,
+      "privateTests": 1
+    },
+    {
+      "id": "grid-029",
+      "orderSha256": "4e69f345db161052e94b5c0191102a7b3433567ed453b48eedcfc2e7ced9f0cf",
+      "sourceSha256": "9c595ea5c3b1d4793381ae6c69c50c179d0eb90336ad59fe3c39b2fae18cdc55",
+      "caseSha256": "0533fb02ed3d719e188c6998a6258fc9fb0b95068e4ed9e3d5fc8499d135ea90",
+      "publicTestsSha256": "65b7816e259871b0323d2cadbf19f0ce1d5611cdd09eca80a64f6846796f8e65",
+      "publicTests": 3,
+      "privateTests": 2
+    },
+    {
+      "id": "grid-030",
+      "orderSha256": "5126ea91969cd4c4d88bdcd97ee17310450898192df767ef824a013f9e0c4ef3",
+      "sourceSha256": "110187c9bf9d045c75df95e5041cf86f167651dcca0242a92ddc5a98fe298414",
+      "caseSha256": "53659a1f8a50355d09c10a14b85583e8d0e6be722be51da2bd0a8a27267d749a",
+      "publicTestsSha256": "588ac53e1e936d4d0c7d9c4ea6cced9c628f3da09d8b48f5584d7dc385308051",
+      "publicTests": 3,
+      "privateTests": 1
+    }
+  ]
+}

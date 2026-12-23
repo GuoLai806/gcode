@@ -4,7 +4,6 @@ import json
 import re
 import time
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Awaitable, Callable
 
@@ -20,11 +19,13 @@ VALID_TYPES = {"user", "feedback", "project", "reference"}
 
 FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 
+MEMORY_REMINDER_PREFIX = "The following relevant memories from prior conversations may help:\n"
+
 SELECTOR_SYSTEM_PROMPT = (
     "You are selecting memories that will be useful to GCode as it processes "
     "a user's query. You will be given the user's query and a list of available "
-    "memory files with their filenames and descriptions.\n\n"
-    "Return a list of filenames for the memories that will clearly be useful to "
+    "memories with their IDs and descriptions.\n\n"
+    "Return a list of IDs for the memories that will clearly be useful to "
     "GCode as it processes the user's query (up to 5). Only include memories "
     "that you are certain will be helpful based on their name and description.\n"
     "- If you are unsure if a memory will be useful in processing the user's "
@@ -37,7 +38,7 @@ SELECTOR_SYSTEM_PROMPT = (
     "gotchas, or known issues about those tools — active use is exactly when "
     "those matter.\n\n"
     'Respond with valid JSON only, no markdown, in this exact shape: '
-    '{"selected_memories": ["filename1.md", "filename2.md"]}'
+    '{"selected_memories": ["m0", "m2"]}'
 )
 
 # Type alias for the side-query selector function.
@@ -56,12 +57,19 @@ class MemoryHeader:
     mtime_ms: int      # modification time, ms since epoch
     description: str   # frontmatter description; "" if absent
     type: str          # frontmatter type; "" if unrecognized
+    line: int = 0      # 1-based for a flat file entry, 0 for an entire file
+    mtime_ns: int = 0
 
 
 @dataclass
 class RelevantMemory:
     path: str
     mtime_ms: int
+    source: str = ""
+    line: int = 0
+    expected: str = ""
+    mtime_ns: int = 0
+    scope_dir: Path | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -139,12 +147,52 @@ def parse_frontmatter(content: str) -> dict[str, str]:
 # Scanning
 # ---------------------------------------------------------------------------
 
+def in_memory_scope(path: Path, scope_dir: Path) -> bool:
+    """Allow links inside the owning .gcode folder, including nested notes."""
+    try:
+        root = scope_dir.parent.resolve() / scope_dir.name
+        return path.resolve().is_relative_to(root)
+    except (OSError, RuntimeError):
+        return False
+
+
+def project_entries(path: Path) -> list[MemoryHeader]:
+    """Build a live view of project memories, without a second writable index."""
+    try:
+        if not in_memory_scope(path, path.parent):
+            return []
+        mtime_ms = int(path.stat().st_mtime * 1000)
+        lines = path.read_text(encoding="utf-8-sig").splitlines()
+    except (OSError, UnicodeError):
+        return []
+
+    entries = []
+    kind = "project"
+    for number, line in enumerate(lines, 1):
+        text = line.strip()
+        if text.startswith("### "):
+            kind = "reference" if "参考资料" in text else "project"
+        elif text:
+            entries.append(
+                MemoryHeader(
+                    filename=f"{path.name}#L{number}",
+                    file_path=str(path),
+                    scope="project",
+                    mtime_ms=mtime_ms,
+                    description=text.removeprefix("- "),
+                    type=kind,
+                    line=number,
+                )
+            )
+    return entries
+
+
 def scan_memory_files(memory_dir: Path, scope: str) -> list[MemoryHeader]:
     """Walk memory_dir for .md files (excluding MEMORY.md), read frontmatter
     from each, and return a header list sorted newest-first, capped at
     MAX_MEMORY_FILES.
     """
-    if not memory_dir.is_dir():
+    if not memory_dir.is_dir() or not in_memory_scope(memory_dir, memory_dir.parent):
         return []
 
     md_files: list[Path] = []
@@ -172,7 +220,9 @@ def _read_memory_header(
     file_path: Path, memory_dir: Path, scope: str
 ) -> MemoryHeader | None:
     try:
-        mtime_ms = int(file_path.stat().st_mtime * 1000)
+        if not in_memory_scope(file_path, memory_dir.parent):
+            return None
+        mtime_ns = file_path.stat().st_mtime_ns
     except OSError:
         return None
 
@@ -196,9 +246,10 @@ def _read_memory_header(
 
     return MemoryHeader(
         filename=rel,
-        file_path=str(file_path.resolve()),
+        file_path=str(file_path.absolute()),
         scope=scope,
-        mtime_ms=mtime_ms,
+        mtime_ms=mtime_ns // 1_000_000,
+        mtime_ns=mtime_ns,
         description=fm["description"],
         type=fm["type"],
     )
@@ -213,17 +264,11 @@ def format_memory_manifest(memories: list[MemoryHeader]) -> str:
     if not memories:
         return ""
     lines: list[str] = []
-    for m in memories:
-        scope_tag = f"[{m.scope}-scope] " if m.scope else ""
-        type_tag = f"[{m.type}] " if m.type else ""
-        ts = datetime.fromtimestamp(
-            m.mtime_ms / 1000, tz=timezone.utc
-        ).strftime("%Y-%m-%dT%H:%M:%S.") + f"{m.mtime_ms % 1000:03d}Z"
-        path = m.file_path if m.file_path else m.filename
-        if m.description:
-            lines.append(f"- {scope_tag}{type_tag}{path} ({ts}): {m.description}")
+    for i, m in enumerate(memories):
+        if m.line:
+            lines.append(f"- m{i} [{m.type}] {m.description}")
         else:
-            lines.append(f"- {scope_tag}{type_tag}{path} ({ts})")
+            lines.append(f"- m{i} [{m.scope}/{m.type}] {m.filename}: {m.description}")
     return "\n".join(lines)
 
 
@@ -240,7 +285,7 @@ async def find_relevant_memories(
     selector: SelectorFn,
 ) -> list[RelevantMemory]:
     """Scan both dirs, filter already-surfaced, ask selector to pick up to 5
-    relevant filenames, and return the corresponding paths + mtimes.
+    relevant IDs, and return the corresponding paths + mtimes.
 
     Selector failures are silent — recall is best-effort and must never block
     the main conversation.
@@ -250,27 +295,43 @@ async def find_relevant_memories(
         all_headers.extend(scan_memory_files(user_mem_dir, "user"))
     if project_mem_dir is not None:
         all_headers.extend(scan_memory_files(project_mem_dir, "project"))
+        all_headers.extend(project_entries(project_mem_dir.parent / "memories.md"))
 
     surfaced = already_surfaced or set()
     candidates = [m for m in all_headers if m.file_path not in surfaced]
     if not candidates:
         return []
 
-    selected_filenames = await _select_relevant_memories(
+    selected_ids = await _select_relevant_memories(
         query, candidates, recent_tools, selector
     )
 
-    # Build lookup from both file_path and filename to header.
-    by_key: dict[str, MemoryHeader] = {}
-    for m in candidates:
-        by_key[m.file_path] = m
-        by_key.setdefault(m.filename, m)
-
+    # Older selectors may return a relative filename. Only use unambiguous ones.
+    by_key: dict[str, MemoryHeader | None] = {}
+    for i, candidate in enumerate(candidates):
+        by_key[f"m{i}"] = candidate
+        if not candidate.line:
+            by_key[candidate.filename] = None if candidate.filename in by_key else candidate
     result: list[RelevantMemory] = []
-    for fn in selected_filenames:
-        m = by_key.get(fn)
-        if m is not None:
-            result.append(RelevantMemory(path=m.file_path, mtime_ms=m.mtime_ms))
+    for key in dict.fromkeys(selected_ids):
+        m = by_key.get(key)
+        if m is None:
+            continue
+        source = f"{m.scope}/{m.filename}" if m.line else f"{m.scope}/memory/{m.filename}"
+        directory = user_mem_dir if m.scope == "user" else project_mem_dir
+        result.append(
+            RelevantMemory(
+                path=m.file_path,
+                mtime_ms=m.mtime_ms,
+                source=source,
+                line=m.line,
+                expected=m.description,
+                mtime_ns=m.mtime_ns,
+                scope_dir=directory.parent if directory else None,
+            )
+        )
+        if len(result) == 5:
+            break
     return result
 
 
@@ -280,9 +341,7 @@ async def _select_relevant_memories(
     recent_tools: list[str] | None,
     selector: SelectorFn,
 ) -> list[str]:
-    """Format manifest, call selector, parse JSON, return valid filenames."""
-    valid_filenames = {m.filename for m in memories}
-
+    """Format manifest, call selector, parse JSON, return selected IDs."""
     manifest = format_memory_manifest(memories)
 
     tools_section = ""
@@ -305,7 +364,7 @@ async def _select_relevant_memories(
         arr = parsed.get("selected_memories", [])
         if not isinstance(arr, list):
             return []
-        return [f for f in arr if isinstance(f, str) and f in valid_filenames]
+        return [f for f in arr if isinstance(f, str)]
     except (json.JSONDecodeError, AttributeError):
         return []
 
@@ -330,24 +389,38 @@ def _extract_json_object(raw: str) -> str:
 # Reminder rendering
 # ---------------------------------------------------------------------------
 
-def render_reminder(memories: list[RelevantMemory]) -> str:
-    """Read each selected memory file's full content and format a single
-    system-reminder body with freshness headers.
-    """
-    if not memories:
-        return ""
-
-    parts: list[str] = []
-    parts.append("The following relevant memories from prior conversations may help:\n")
+def render_reminder(memories: list[RelevantMemory], resident: str = "") -> str:
+    """Read selected sources, skipping stale line references and duplicate bodies."""
+    seen = {line.strip().removeprefix("- ") for line in resident.splitlines()}
+    parts = []
+    flat_files: dict[str, list[str]] = {}
     for mem in memories:
         try:
-            content = Path(mem.path).read_text(encoding="utf-8")
-        except OSError:
-            continue  # skip unreadable files
-        basename = Path(mem.path).name
-        parts.append(f"## Memory: {basename} (saved {memory_age(mem.mtime_ms)})\n")
+            path = Path(mem.path)
+            if mem.scope_dir and not in_memory_scope(path, mem.scope_dir):
+                continue
+            if mem.line:
+                if mem.path not in flat_files:
+                    flat_files[mem.path] = path.read_text(encoding="utf-8-sig").splitlines()
+                content = flat_files[mem.path][mem.line - 1].strip().removeprefix("- ")
+                if content != mem.expected:
+                    continue
+            else:
+                if mem.mtime_ns and path.stat().st_mtime_ns != mem.mtime_ns:
+                    continue
+                content = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError, IndexError):
+            continue
+        body = FRONTMATTER_RE.sub("", content).strip().removeprefix("- ")
+        if not body or body in seen:
+            continue
+        seen.add(body)
+        source = mem.source or path.name
+        parts.append(f"## Memory: {source} (saved {memory_age(mem.mtime_ms)})\n")
         note = memory_freshness_text(mem.mtime_ms)
         if note:
             parts.append(note + "\n")
         parts.append(content + "\n\n---\n")
-    return "\n".join(parts)
+    if not parts:
+        return ""
+    return MEMORY_REMINDER_PREFIX + "\n" + "\n".join(parts)

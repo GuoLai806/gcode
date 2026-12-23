@@ -43,13 +43,5 @@ class TeamDeleteTool(Tool):
         except Exception as e:
             return ToolResult(output=f"Failed to delete team: {e}", is_error=True)
 
-        coordinator_note = ""
-        if self._parent_agent and self._parent_agent.coordinator_mode:
-            full_registry = getattr(self._parent_agent, '_full_registry', None)
-            if full_registry is not None:
-                self._parent_agent.registry = full_registry
-                self._parent_agent._full_registry = None
-            self._parent_agent.coordinator_mode = False
-            coordinator_note = "\nCoordinator Mode deactivated: full tools restored."
-
-        return ToolResult(output=f"Team '{p.team_name}' deleted successfully.{coordinator_note}")
+        # Role is chosen by the operator for this session, never by a tool call.
+        return ToolResult(output=f"Team '{p.team_name}' deleted successfully.")

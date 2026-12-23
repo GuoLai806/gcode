@@ -387,11 +387,28 @@ class Agent:
         self.agent_id: str = uuid.uuid4().hex[:12]
         self.parent_id: str | None = None
         self.trace_id: str | None = None
-        self.coordinator_mode: bool = False
+        self._full_registry: ToolRegistry | None = None
+        self.cu_delegation = None
         self.team_name: str = ""
         self._team_manager: Any = None
         self.notification_fn: Callable[[], list[str]] | None = None
         self.file_history: Any = None
+
+    @property
+    def coordinator_mode(self) -> bool:
+        return self._full_registry is not None
+
+    @coordinator_mode.setter
+    def coordinator_mode(self, enabled: bool) -> None:
+        from gcode.agents.tool_filter import apply_coordinator_filter
+
+        if enabled and self._full_registry is None:
+            self._full_registry = self.registry
+            self.registry = apply_coordinator_filter(self._full_registry)
+            self._skill_catalog = ""
+        elif not enabled and self._full_registry is not None:
+            self.registry = self._full_registry
+            self._full_registry = None
 
     @property
     def session_id(self) -> str:
@@ -437,7 +454,11 @@ class Agent:
             artifact_dir=self.session_dir,
             parent_run_id=self.parent_id,
             trace_id=self.trace_id or self.agent_id,
-            allow_cu_write=self.allow_cu_write and self.parent_id is None,
+            allow_cu_write=self.allow_cu_write
+            and self.parent_id is None
+            and not self.coordinator_mode,
+            coordinator=self.coordinator_mode,
+            cu_delegation=self.cu_delegation if self.parent_id else None,
         )
 
     def _normalize_tool_call(self, call: ToolCallComplete) -> ToolCallComplete:
@@ -712,10 +733,12 @@ class Agent:
             for n in self.hook_engine.drain_notifications()
         ]
 
-    async def run(self, conversation: ConversationManager) -> AsyncIterator[AgentEvent]:
+    async def run(
+        self, conversation: ConversationManager, *, recall: str = ""
+    ) -> AsyncIterator[AgentEvent]:
         conversation.repair_tool_chain()
         self.last_stop_reason = "running"
-        stream = self._run(conversation)
+        stream = self._run(conversation, recall)
         try:
             async for event in stream:
                 if isinstance(event, ToolResultEvent):
@@ -748,12 +771,11 @@ class Agent:
         )
         conversation.inject_environment(env_context)
 
-        memory_content = self.memory_manager.load() if self.memory_manager else ""
-        conversation.inject_long_term_memory(self.instructions_content, memory_content)
+        conversation.inject_long_term_memory(self.instructions_content, "")
         return env_context
 
     async def _run(
-        self, conversation: ConversationManager
+        self, conversation: ConversationManager, recall: str
     ) -> AsyncIterator[AgentEvent]:
         self._current_conversation = conversation
         env_context = self.prepare_conversation(conversation)
@@ -817,8 +839,7 @@ class Agent:
                     boundary=compact_result.boundary,
                 )
                 conversation.inject_environment(env_context)
-                mem = self.memory_manager.load() if self.memory_manager else ""
-                conversation.inject_long_term_memory(self.instructions_content, mem)
+                conversation.inject_long_term_memory(self.instructions_content, "")
             elif isinstance(compact_result, str):
                 yield ErrorEvent(message=compact_result)
 
@@ -872,6 +893,13 @@ class Agent:
             )
             if _new_records:
                 append_replacement_records(self.session_dir, _new_records)
+
+            # Keep memory out of persisted history, compaction and future extractions.
+            # The API copy is rebuilt for each request, including after tool calls.
+            if self.memory_manager and (resident := self.memory_manager.resident()):
+                api_conv.add_system_reminder("# autoMemory\n" + resident)
+            if recall:
+                api_conv.add_system_reminder(recall)
 
             collector = StreamCollector()
             if not self.token_budget.before_request():
@@ -1185,7 +1213,8 @@ class Agent:
             yield TurnComplete(turn=iteration)
 
     def _consume_mailbox(self, conversation: ConversationManager) -> None:
-        if not self.team_name or not self._team_manager:
+        # A delegated desktop task has a single operator-selected prompt.
+        if self.cu_delegation or not self.team_name or not self._team_manager:
             return
         try:
             mailbox = self._team_manager.get_mailbox(self.team_name)
@@ -1425,10 +1454,7 @@ class Agent:
                 self._agent_catalog,
             )
             conversation.inject_environment(env_context)
-            memory_content = self.memory_manager.load() if self.memory_manager else ""
-            conversation.inject_long_term_memory(
-                self.instructions_content, memory_content
-            )
+            conversation.inject_long_term_memory(self.instructions_content, "")
             return CompactNotification(
                 before_tokens=result.before_tokens,
                 message=f"上下文已压缩（压缩前 {result.before_tokens:,} tokens）",

@@ -55,6 +55,15 @@ class Tool(ABC):
         """Execute existing tools in a task-local context without changing cwd."""
         from gcode.runtime.context import tool_context
 
+        if getattr(context, "coordinator", False):
+            from gcode.agents.tool_filter import COORDINATOR_MODE_ALLOWED_TOOLS
+
+            if self.name not in COORDINATOR_MODE_ALLOWED_TOOLS:
+                return ToolResult(
+                    "Coordinator cannot execute this tool",
+                    True,
+                    {"delivery_state": "not_dispatched"},
+                )
         with tool_context(context):
             return await self.execute(params)
 

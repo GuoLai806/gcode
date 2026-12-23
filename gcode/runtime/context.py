@@ -25,6 +25,8 @@ class ToolExecutionContext:
     deadline: float | None = None
     allow_cu_write: bool = False
     tool_call_id: str = ""
+    coordinator: bool = False
+    cu_delegation: Any = None
 
     def resolve_path(self, value: str | Path) -> Path:
         path = Path(value).expanduser()

@@ -47,6 +47,8 @@ async def test_reads_preserve_receipt_and_context(monkeypatch):
     )
     t = FakeTransport()
     tool = DesktopTool(t, "ax_query", {"type": "object"}, "query")
+    assert (await tool.execute(DesktopParams(role="button"))).is_error and not t.calls
+    ctx.parent_run_id = None
     result = await tool.execute(DesktopParams(role="button"))
     assert result.output == "receipt"
     assert (

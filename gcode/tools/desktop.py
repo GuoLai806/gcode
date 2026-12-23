@@ -53,20 +53,30 @@ class DesktopTool(Tool):
             return ToolResult(
                 output="CU requires a run and session context", is_error=True
             )
-        if self.method in WRITES and (
-            ctx.parent_run_id is not None or not ctx.allow_cu_write
+        grant = getattr(ctx, "cu_delegation", None)
+        if getattr(ctx, "coordinator", False) or (
+            not grant
+            and (
+                ctx.parent_run_id is not None
+                or (self.method in WRITES and not ctx.allow_cu_write)
+            )
         ):
             return ToolResult(
-                output="CU write is not authorized for this run", is_error=True
+                output="CU operation is not authorized for this run",
+                is_error=True,
+                details={"delivery_state": "not_dispatched"},
             )
         try:
-            response = await self._transport.call(
-                self.method,
-                params.model_dump(exclude_none=True),
-                run_id=ctx.run_id,
-                session_id=ctx.session_id,
-                action_id=str(uuid.uuid4()) if self.method in WRITES else None,
-            )
+            if grant:
+                response = await grant.call(self, params.model_dump(), ctx)
+            else:
+                response = await self._transport.call(
+                    self.method,
+                    params.model_dump(exclude_none=True),
+                    run_id=ctx.run_id,
+                    session_id=ctx.session_id,
+                    action_id=str(uuid.uuid4()) if self.method in WRITES else None,
+                )
         except CUError as exc:
             return ToolResult(
                 output=f"{exc.code}: {exc} ({exc.delivery_state})",

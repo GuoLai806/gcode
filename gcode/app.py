@@ -64,6 +64,7 @@ from gcode.memory import (
     make_compact_boundary,
     render_reminder,
 )
+from gcode.memory.recall import MEMORY_REMINDER_PREFIX
 from gcode.permissions import (
     DangerousCommandDetector,
     PathSandbox,
@@ -813,7 +814,9 @@ class GCodeApp(App):
                 raise RuntimeError("CU initialization unavailable")
             self._cu_bootstrap = CUBootstrap(self._cu_config)
             await self._cu_bootstrap.start(self.agent, self.registry)
-            self._show_system_message("Desktop tools ready.")
+            self._show_system_message(
+                self._cu_bootstrap.delegation_notice or "Desktop tools ready."
+            )
         except asyncio.CancelledError:
             self._cu_failed = True
             raise
@@ -1035,11 +1038,14 @@ class GCodeApp(App):
         trace_cmd = create_trace_command(self.trace_manager, self.agent.agent_id)
         self.command_registry.register_sync(trace_cmd)
 
-        # --- 协调者模式初始化（工具已注册，激活推迟到 TeamCreate 时） ---
+        from gcode.teams.coordinator import is_coordinator_mode
         from gcode.tools.synthetic_output import SyntheticOutputTool
 
         self.registry.register(SyntheticOutputTool())
         self.agent._team_manager = self.team_manager
+        self.agent.coordinator_mode = is_coordinator_mode(
+            self._enable_coordinator_mode
+        ) or bool(self._cu_config and self._cu_config.delegation)
 
         if self.hook_engine:
             asyncio.ensure_future(
@@ -1165,6 +1171,16 @@ class GCodeApp(App):
         self.session.append_record(record)
 
     def _set_conversation(self, conv: ConversationManager) -> None:
+        # Legacy checkpoints persisted generated memory. Refresh it from disk
+        # on the next turn, leaving user messages and durable records intact.
+        conv.history[:] = [
+            msg for msg in conv.history
+            if not (msg.origin == "instructions" and "\n# autoMemory\n" in msg.content)
+            and not (
+                msg.origin == "reminder" and not msg.notification_ids
+                and msg.content.startswith("<system-reminder>\n" + MEMORY_REMINDER_PREFIX)
+            )
+        ]
         self.conversation = conv
 
     def _clear_chat(self) -> None:
@@ -1331,7 +1347,7 @@ class GCodeApp(App):
             self._agent_task.cancel()
 
     async def _prefetch_relevant_memories(self, query: str) -> str:
-        """Run the recall selector as a side-query with an 8s timeout.
+        """Use the provider's timeout so a slow selector can report its usage.
 
         Creates a fresh LLM client so the selector's system prompt is
         independent of the main conversation's system prompt. Returns the
@@ -1359,19 +1375,16 @@ class GCodeApp(App):
             return collected
 
         try:
-            results = await asyncio.wait_for(
-                find_relevant_memories(
-                    query=query,
-                    user_mem_dir=user_dir,
-                    project_mem_dir=project_dir,
-                    recent_tools=None,
-                    already_surfaced=None,
-                    selector=selector,
-                ),
-                timeout=8.0,
+            results = await find_relevant_memories(
+                query=query,
+                user_mem_dir=user_dir,
+                project_mem_dir=project_dir,
+                recent_tools=None,
+                already_surfaced=None,
+                selector=selector,
             )
-            return render_reminder(results)
-        except (asyncio.TimeoutError, Exception):
+            return render_reminder(results, self.memory_manager.resident())
+        except Exception:
             return ""
 
     async def _send_message(self, text: str, is_notification: bool = False) -> None:
@@ -1429,18 +1442,17 @@ class GCodeApp(App):
             if self.session:
                 self.session.append(Message(role="user", content=text))
 
-        if self._mcp_instructions and not self._mcp_instructions_ok:
+        if (
+            self._mcp_instructions
+            and not self._mcp_instructions_ok
+            and not self.agent.coordinator_mode
+        ):
             self.conversation.add_system_reminder(self._mcp_instructions)
             self._mcp_instructions_ok = True
 
-        # Collect prefetched recall with 3s timeout, inject as system-reminder.
-        if prefetch_task is not None:
-            try:
-                reminder = await asyncio.wait_for(prefetch_task, timeout=3.0)
-                if reminder:
-                    self.conversation.add_system_reminder(reminder)
-            except (asyncio.TimeoutError, Exception):
-                pass
+        # Cancelling an in-flight selector before its receipt freezes the shared
+        # budget. Wait for normal client completion or the provider's own timeout.
+        reminder = await prefetch_task if prefetch_task is not None else ""
 
         history_cursor = len(self.conversation.history)
 
@@ -1474,7 +1486,7 @@ class GCodeApp(App):
 
         await asyncio.sleep(0)
 
-        agent_stream = self.agent.run(self.conversation)
+        agent_stream = self.agent.run(self.conversation, recall=reminder)
         try:
             async for event in agent_stream:
                 if isinstance(event, ThinkingText):

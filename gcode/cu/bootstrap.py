@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from gcode.cu.transport import CUTransport
+from gcode.cu.delegation import DesktopRequest, DesktopDelegation
 from gcode.tools.desktop import desktop_tools_from_hello
 
 _ENV_KEYS = frozenset(
@@ -67,6 +68,9 @@ class CUConfig:
     allow_write: bool = False
     env: dict[str, str] = field(default_factory=dict, repr=False)
     expected_identity: dict[str, str] = field(default_factory=dict, repr=False)
+
+    # CLI-only. Never deserialize delegation from CU or project config.
+    delegation: DesktopRequest | None = field(default=None, repr=False)
 
     @classmethod
     def from_file(cls, path: str | Path) -> CUConfig:
@@ -228,6 +232,7 @@ class CUBootstrap:
         self._closed = False
         self._owner: tuple[str, str] | None = None
         self.identity: dict[str, Any] | None = None
+        self.delegation_notice = ""
 
     async def start(self, agent: Any, registry: Any) -> None:
         if self._started or self._closed:
@@ -326,8 +331,19 @@ class CUBootstrap:
                 raise CUConfigError(
                     "CU tool registration conflicts with an existing tool"
                 )
+            request = self.config.delegation
             for tool in tools:
                 registry.register(tool)
+            if request:
+                agent.coordinator_mode = True
+                missing = request.methods - {tool.name for tool in tools}
+                if missing:
+                    self.delegation_notice = (
+                        "Desktop delegation unavailable. Missing or disabled: "
+                        + ", ".join(sorted(missing))
+                    )
+                else:
+                    agent.cu_delegation = DesktopDelegation(request, agent, self)
             agent.allow_cu_write = self.config.allow_write
             self.identity = {
                 **ident,

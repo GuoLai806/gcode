@@ -1,0 +1,342 @@
+{
+  "label": "Unofficial offline paired diagnostic only; not 30-task B",
+  "missing": [
+    "025",
+    "026",
+    "027"
+  ],
+  "A": {
+    "total": 27,
+    "code_pass": 16,
+    "delivered_pass": 13,
+    "undelivered": 10,
+    "revisions": 12,
+    "fixed": 1,
+    "regressed": 0,
+    "review_pair": {
+      "valid": 20,
+      "corrected": 1,
+      "harmed": 2,
+      "missing": 2,
+      "no_truth": 5,
+      "net": -1
+    },
+    "initial_code_pass": 15,
+    "final": {
+      "total": 27,
+      "correct": 21,
+      "false_accept": 5,
+      "false_reject": 1,
+      "missing": 0,
+      "infra": 0
+    },
+    "invalid": {
+      "review": [
+        "021",
+        "023",
+        "028"
+      ],
+      "initial": [],
+      "decision": []
+    },
+    "fixed_ids": [
+      "004"
+    ],
+    "regressed_ids": [],
+    "ungraded": [],
+    "no_source": [
+      "005",
+      "020"
+    ],
+    "undelivered_ids": [
+      "003",
+      "004",
+      "005",
+      "013",
+      "015",
+      "020",
+      "022",
+      "023",
+      "028",
+      "029"
+    ],
+    "first_changes": {
+      "corrected": [
+        "003"
+      ],
+      "harmed": [
+        "006",
+        "007"
+      ]
+    },
+    "actual_30": {
+      "total": 30,
+      "code_pass": 17,
+      "delivered_pass": 14
+    },
+    "separate_run_estimate": {
+      "requests": 155,
+      "tokens": 4668560,
+      "seconds": 4937.15
+    },
+    "paired_score_sha256": "81321fdc14d5f7bba844c625c2ff0c72c543191105b2fffd6e013a63a0636d0e"
+  },
+  "B": {
+    "total": 27,
+    "code_pass": 16,
+    "delivered_pass": 11,
+    "undelivered": 12,
+    "revisions": 11,
+    "fixed": 1,
+    "regressed": 0,
+    "review_pair": {
+      "valid": 17,
+      "corrected": 0,
+      "harmed": 2,
+      "missing": 5,
+      "no_truth": 5,
+      "net": -2
+    },
+    "initial_code_pass": 15,
+    "final": {
+      "total": 27,
+      "correct": 21,
+      "false_accept": 6,
+      "false_reject": 0,
+      "missing": 0,
+      "infra": 0
+    },
+    "bounds_of_30": {
+      "code_pass": [
+        16,
+        19
+      ],
+      "delivered_pass": [
+        11,
+        14
+      ]
+    },
+    "invalid": {
+      "review": [
+        "021",
+        "023",
+        "028"
+      ],
+      "initial": [
+        "010",
+        "011",
+        "012"
+      ],
+      "decision": []
+    },
+    "fixed_ids": [
+      "004"
+    ],
+    "regressed_ids": [],
+    "ungraded": [],
+    "no_source": [
+      "013",
+      "029"
+    ],
+    "undelivered_ids": [
+      "003",
+      "004",
+      "010",
+      "011",
+      "012",
+      "013",
+      "015",
+      "020",
+      "022",
+      "023",
+      "028",
+      "029"
+    ],
+    "first_changes": {
+      "corrected": [],
+      "harmed": [
+        "006",
+        "007"
+      ]
+    },
+    "missing_initial_request": {
+      "lead": "ok",
+      "inspect": "finish_length",
+      "final": "ok"
+    },
+    "separate_run_estimate": {
+      "requests": 152,
+      "tokens": 4485373,
+      "seconds": 4574.764
+    },
+    "paired_score_sha256": "3868c464b1eb30f9fceb9e3b6848cc305d07dc13ddc85ccba40bdc949dbaad87"
+  },
+  "code": {
+    "gained": [],
+    "lost": [],
+    "both": [
+      "002",
+      "003",
+      "004",
+      "006",
+      "007",
+      "008",
+      "009",
+      "010",
+      "011",
+      "014",
+      "016",
+      "017",
+      "018",
+      "019",
+      "023",
+      "030"
+    ]
+  },
+  "delivery": {
+    "gained": [],
+    "lost": [
+      "010",
+      "011"
+    ],
+    "both": [
+      "002",
+      "006",
+      "007",
+      "008",
+      "009",
+      "014",
+      "016",
+      "017",
+      "018",
+      "019",
+      "030"
+    ]
+  },
+  "common_valid": {
+    "keys": [
+      "001",
+      "002",
+      "003",
+      "004",
+      "006",
+      "007",
+      "008",
+      "009",
+      "014",
+      "015",
+      "016",
+      "017",
+      "018",
+      "019",
+      "022",
+      "024",
+      "030"
+    ],
+    "A": {
+      "valid": 17,
+      "corrected": 1,
+      "harmed": 2,
+      "missing": 0,
+      "no_truth": 0,
+      "net": -1
+    },
+    "B": {
+      "valid": 17,
+      "corrected": 0,
+      "harmed": 2,
+      "missing": 0,
+      "no_truth": 0,
+      "net": -2
+    }
+  },
+  "new_diagnostic_tickets": [
+    "001",
+    "004",
+    "005",
+    "006",
+    "007",
+    "020",
+    "021"
+  ],
+  "first_round_30_common_valid": {
+    "A": {
+      "initial": {
+        "n": 19,
+        "false_accept": [
+          "024"
+        ],
+        "false_rework": [
+          "003"
+        ],
+        "missing": [],
+        "correct": 17
+      },
+      "after": {
+        "n": 19,
+        "false_accept": [
+          "024"
+        ],
+        "false_rework": [
+          "006",
+          "007",
+          "025"
+        ],
+        "missing": [],
+        "correct": 15
+      }
+    },
+    "B": {
+      "initial": {
+        "n": 19,
+        "false_accept": [
+          "024"
+        ],
+        "false_rework": [],
+        "missing": [],
+        "correct": 18
+      },
+      "after": {
+        "n": 19,
+        "false_accept": [
+          "024"
+        ],
+        "false_rework": [
+          "006",
+          "007",
+          "025"
+        ],
+        "missing": [],
+        "correct": 15
+      }
+    }
+  },
+  "observed_usage": {
+    "pilot-A": {
+      "tokens": 345550,
+      "requests": 28,
+      "missing_usage": 0
+    },
+    "atcoder-A": {
+      "tokens": 2736115,
+      "requests": 131,
+      "missing_usage": 0
+    },
+    "usaco-A": {
+      "tokens": 4439359,
+      "requests": 148,
+      "missing_usage": 0
+    },
+    "grid-A": {
+      "tokens": 5411236,
+      "requests": 177,
+      "missing_usage": 0
+    },
+    "grid-B_increment": {
+      "tokens": 2052875,
+      "requests": 84,
+      "missing_usage": 2
+    }
+  },
+  "receipt_count": 219
+}
