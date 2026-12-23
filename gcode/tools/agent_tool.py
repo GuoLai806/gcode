@@ -33,9 +33,7 @@ class AgentToolParams(BaseModel):
         description=(
             "REQUIRED when creating team members. Spawns the agent as a long-running "
             "teammate under this team (created via TeamCreate). Unlike regular sub-agents, "
-            "team members run in their own terminal, persist after the lead returns, and "
-            "communicate with each other via SendMessage. Without team_name the agent "
-            "runs as a one-shot sub-agent that blocks and returns inline."
+            "teammates run in an isolated worktree and report via task notifications."
         ),
     )
 
@@ -130,6 +128,11 @@ class AgentTool(Tool):
                     )
                 rebased.append(checker)
             ceilings = rebased
+        if parent.coordinator_mode:
+            # Sibling worktrees and the private grant can share the OS temp root.
+            child.permission_checker.sandbox = PathSandbox(
+                child.work_dir, allow_temp=False
+            )
         child.permission_ceilings = ceilings
         child.token_budget = getattr(parent, "token_budget", None)
         child._spawn_budget = self._current_budget()
@@ -172,7 +175,7 @@ class AgentTool(Tool):
             if hasattr(local, "_parent_agent") and local._parent_agent is parent:
                 local._parent_agent = child
             registry.register(local)
-            if parent.registry.is_discovered(tool.name):
+            if (parent._full_registry or parent.registry).is_discovered(tool.name):
                 registry.mark_discovered(tool.name)
             cloned.append(local)
         for local in cloned:
@@ -192,13 +195,21 @@ class AgentTool(Tool):
             child.hook_engine = HookEngine(hooks)
 
     def _enabled_parent_registry(self):
+        from gcode.agents.tool_filter import COORDINATOR_WORKER_TOOLS
         from gcode.tools import ToolRegistry
+        from gcode.tools.desktop import DesktopTool
 
         registry = ToolRegistry()
-        parent_registry = self._parent_agent.registry
+        parent = self._parent_agent
+        parent_registry = parent._full_registry or parent.registry
         for tool in parent_registry.list_tools():
-            if parent_registry.is_enabled(tool.name):
-                registry.register(tool)
+            if not parent_registry.is_enabled(tool.name) or isinstance(
+                tool, DesktopTool
+            ):
+                continue
+            if parent.coordinator_mode and tool.name not in COORDINATOR_WORKER_TOOLS:
+                continue
+            registry.register(tool)
         return registry
 
     def _current_budget(self):
@@ -510,6 +521,23 @@ class AgentTool(Tool):
                 counter += 1
             teammate_name = f"{base_name}-{counter}"
 
+        grant = self._parent_agent.cu_delegation
+        if grant and not grant.matches(p, team, teammate_name):
+            grant = None
+        if grant:
+            from gcode.tools.desktop import DesktopTool
+
+            source = self._parent_agent._full_registry
+            for method in grant.request.methods:
+                if not source.is_enabled(method) or not isinstance(
+                    source.get(method), DesktopTool
+                ):
+                    return ToolResult(
+                        f"Desktop capability unavailable: {method}",
+                        True,
+                        {"delivery_state": "not_dispatched"},
+                    )
+
         # 1. 加载 agent 定义
         definition: AgentDef
         conversation: ConversationManager | None = None
@@ -525,7 +553,7 @@ class AgentTool(Tool):
                 )
             definition = defn
         else:
-            if self._enable_fork:
+            if self._enable_fork and not grant:
                 try:
                     parent_conv = getattr(
                         self._parent_agent, "_current_conversation", None
@@ -598,19 +626,46 @@ class AgentTool(Tool):
 
         parent_names = {
             tool.name
-            for tool in self._parent_agent.registry.list_tools()
-            if self._parent_agent.registry.is_enabled(tool.name)
+            for tool in full_registry.list_tools()
+            if full_registry.is_enabled(tool.name)
         }
         bounded_registry = ToolRegistry()
         for tool in teammate_registry.list_tools():
             if tool.name in parent_names:
                 bounded_registry.register(tool)
+        if grant:
+            from pathlib import Path
+
+            if (
+                not grant.matches(p, team, teammate_name)
+                or Path(wt.path).resolve() != grant.request.worktree
+            ):
+                return ToolResult(
+                    "Desktop workspace or task mismatch",
+                    True,
+                    {"delivery_state": "not_dispatched"},
+                )
+            for method in grant.request.methods:
+                bounded_registry.register(source.get(method))
         teammate_registry = bounded_registry
         _tm_tools = [t.name for t in teammate_registry.list_tools()]
         log.info("[teammate] result_tools=%d names=%s", len(_tm_tools), _tm_tools)
 
         # 6. 创建子 agent 并附加队友专属指令
-        instructions = (definition.system_prompt or "") + TEAMMATE_ADDENDUM
+        instructions = definition.system_prompt or ""
+        if teammate_registry.get("SendMessage"):
+            instructions += TEAMMATE_ADDENDUM
+        else:
+            instructions += (
+                "\nUse your isolated worktree and report results in your final answer."
+            )
+        if grant:
+            instructions = (
+                "Complete the requested desktop task and report observed results directly. "
+                "Only the following exact calls are authorized, in order. You may repeat "
+                "the observation to check the result. Never replay an uncertain write. "
+                + grant.request.model_dump_json(include={"observe", "operations"})
+            )
 
         checker = PermissionChecker(
             detector=DangerousCommandDetector(),
@@ -665,11 +720,18 @@ class AgentTool(Tool):
             fork_conversation=conversation if is_fork else None,
             depth=sub_agent._spawn_depth,
             budget_reserved=True,
+            delegation=grant,
         )
         self._defer_reservation(task_id)
 
+        availability = (
+            "Desktop delegated subject to parent permissions."
+            if grant
+            else "Desktop unavailable."
+        )
         return ToolResult(
             output=(
+                f"{availability} Browser and phone control unavailable.\n"
                 f"Teammate '{teammate_name}' spawned in team '{p.team_name}'.\n"
                 f"Agent ID: {agent_id}\n"
                 f"Backend: {backend.value}\n"

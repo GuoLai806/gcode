@@ -814,7 +814,9 @@ class GCodeApp(App):
                 raise RuntimeError("CU initialization unavailable")
             self._cu_bootstrap = CUBootstrap(self._cu_config)
             await self._cu_bootstrap.start(self.agent, self.registry)
-            self._show_system_message("Desktop tools ready.")
+            self._show_system_message(
+                self._cu_bootstrap.delegation_notice or "Desktop tools ready."
+            )
         except asyncio.CancelledError:
             self._cu_failed = True
             raise
@@ -1036,11 +1038,14 @@ class GCodeApp(App):
         trace_cmd = create_trace_command(self.trace_manager, self.agent.agent_id)
         self.command_registry.register_sync(trace_cmd)
 
-        # --- 协调者模式初始化（工具已注册，激活推迟到 TeamCreate 时） ---
+        from gcode.teams.coordinator import is_coordinator_mode
         from gcode.tools.synthetic_output import SyntheticOutputTool
 
         self.registry.register(SyntheticOutputTool())
         self.agent._team_manager = self.team_manager
+        self.agent.coordinator_mode = is_coordinator_mode(
+            self._enable_coordinator_mode
+        ) or bool(self._cu_config and self._cu_config.delegation)
 
         if self.hook_engine:
             asyncio.ensure_future(
@@ -1437,7 +1442,11 @@ class GCodeApp(App):
             if self.session:
                 self.session.append(Message(role="user", content=text))
 
-        if self._mcp_instructions and not self._mcp_instructions_ok:
+        if (
+            self._mcp_instructions
+            and not self._mcp_instructions_ok
+            and not self.agent.coordinator_mode
+        ):
             self.conversation.add_system_reminder(self._mcp_instructions)
             self._mcp_instructions_ok = True
 

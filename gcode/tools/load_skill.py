@@ -60,6 +60,13 @@ class LoadSkill(Tool):
 
         self._agent.activate_skill(skill.name, skill.prompt_body)
 
+        # Importing an extension executes module code before registry.register
+        # can enforce the inherited tool ceiling. Only load worker skill text.
+        if self._agent.parent_id is not None or self._agent.coordinator_mode:
+            return ToolResult(
+                output=f"Skill '{skill.name}' activated. Only instructions are available."
+            )
+
         tool_count = 0
         if skill.is_directory and skill.source_path is not None:
             from gcode.skills.directory import register_skill_tools

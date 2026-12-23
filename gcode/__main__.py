@@ -63,7 +63,14 @@ def main() -> None:
         default=None,
         help="Enable local computer use with an explicit JSON configuration",
     )
+    parser.add_argument(
+        "--delegate-cu",
+        metavar="PATH",
+        help="Authorize one in-process desktop task from a private file outside this project",
+    )
     args = parser.parse_args()
+    if args.delegate_cu and not args.cu_config:
+        parser.error("--delegate-cu requires --cu-config")
     from gcode.cu.bootstrap import CUConfig, CUConfigError
 
     cu_config = None
@@ -73,6 +80,18 @@ def main() -> None:
         except CUConfigError:
             print("CU configuration is invalid or unavailable", file=sys.stderr)
             sys.exit(1)
+
+    if args.delegate_cu:
+        from dataclasses import replace
+        from gcode.cu.delegation import DesktopRequest
+
+        try:
+            request = DesktopRequest.load(args.delegate_cu)
+        except (OSError, ValueError):
+            parser.error(
+                "Invalid desktop delegation. Check scope, ownership and file permissions."
+            )
+        cu_config = replace(cu_config, delegation=request)
 
     try:
         config = load_config()
@@ -222,8 +241,6 @@ async def _run_prompt_impl(
     session = SessionManager(work_dir).create()
     session.close()
     agent.session_id = session.session_id
-    if bootstrap:
-        await bootstrap.start(agent, registry)
     trace_manager = TraceManager()
     task_manager = TaskManager(
         store_path=str(Path(work_dir) / ".gcode" / "runtime" / "runs.sqlite3"),
@@ -257,6 +274,13 @@ async def _run_prompt_impl(
     )
     registry.register(TeamDeleteTool(team_manager=team_manager, parent_agent=agent))
 
+    from gcode.teams.coordinator import is_coordinator_mode
+
+    agent.coordinator_mode = is_coordinator_mode(config.enable_coordinator_mode)
+    if bootstrap:
+        await bootstrap.start(agent, registry)
+        if bootstrap.delegation_notice:
+            print(bootstrap.delegation_notice, file=sys.stderr)
     conv = ConversationManager()
 
     def persist_notification(note: str) -> None:

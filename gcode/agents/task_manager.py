@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any, Callable
 
 if TYPE_CHECKING:
     from gcode.agent import Agent
+    from gcode.cu.delegation import DesktopDelegation
 
 log = logging.getLogger(__name__)
 
@@ -35,6 +36,7 @@ class BackgroundTask:
     progress: ProgressInfo = field(default_factory=ProgressInfo)
     process_state: str = "unknown"
     stop_reason: str = ""
+    delegation: DesktopDelegation | None = None
 
 
 class TaskManager:
@@ -93,6 +95,7 @@ class TaskManager:
         partial_result: str = "",
         conversation_fingerprint: str | None = None,
         budget_reserved: bool = False,
+        delegation: DesktopDelegation | None = None,
     ) -> str:
         asyncio.get_running_loop()  # Fail before reserving a durable run outside an event loop.
         if (
@@ -162,6 +165,7 @@ class TaskManager:
             agent=agent,
             task=task,
             result=partial_result,
+            delegation=delegation,
         )
         self._spawned += 1
         self._tasks[task_id] = bg
@@ -170,6 +174,8 @@ class TaskManager:
             self._run_background(task_id, fork_conversation)
         )
         self._async_tasks[task_id] = async_task
+        if delegation:
+            delegation.bind(agent, async_task)
         if self._store:
             self._heartbeats[task_id] = asyncio.create_task(self._heartbeat(task_id))
 
@@ -182,6 +188,10 @@ class TaskManager:
         if task_id not in self._async_tasks:
             return
         bg = self._tasks[task_id]
+        grant = bg.delegation
+        if grant:
+            grant.revoke()
+            asyncio.create_task(grant.bootstrap.close())
         self._async_tasks.pop(task_id, None)
         self._adopted_sources.pop(task_id, None)
         heartbeat = self._heartbeats.pop(task_id, None)
@@ -228,6 +238,7 @@ class TaskManager:
         if bg is None:
             return
 
+        grant = bg.delegation
         try:
             if fork_conversation is not None:
                 result = await bg.agent.run_to_completion("", fork_conversation)
@@ -248,7 +259,7 @@ class TaskManager:
                 else "completed"
             )
             bg.stop_reason = bg.status
-            if self._store:
+            if self._store and not grant:
                 run = self._store.get(task_id)
                 self._store.transition(
                     task_id,
@@ -267,6 +278,7 @@ class TaskManager:
 
             if (
                 bg.status == "completed"
+                and not grant
                 and bg.agent.team_name
                 and bg.agent._team_manager
             ):
@@ -372,6 +384,22 @@ class TaskManager:
             bg.stop_reason = "error"
             bg.result = f"Error: {e}"
         finally:
+            if grant:
+                grant.revoke()
+                summary = ", ".join(grant.receipts) or "no writes"
+                if grant.pending:
+                    if bg.status == "completed":
+                        bg.status = "unknown"
+                        bg.stop_reason = "delivery_unknown"
+                    summary = (
+                        f"Unconfirmed write {grant.pending}. Inspect the receipt and "
+                        f"window before proceeding. Do not replay.\n{summary}"
+                    )
+                bg.result = f"Desktop receipts: {summary}\n{bg.result}"
+                try:
+                    await grant.bootstrap.close()
+                except (Exception, asyncio.CancelledError):
+                    bg.result += "\nDesktop shutdown unconfirmed. Inspect receipts before retrying."
             bg.end_time = time.monotonic()
             bg.progress.input_tokens = bg.agent.total_input_tokens
             bg.progress.output_tokens = bg.agent.total_output_tokens

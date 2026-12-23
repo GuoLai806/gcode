@@ -70,6 +70,18 @@ class TeamCreateTool(Tool):
         self._is_interactive = is_interactive
         self._enable_coordinator_mode = enable_coordinator_mode
 
+    def get_schema(self):
+        schema = super().get_schema()
+        if self._parent_agent.coordinator_mode:
+            description = (
+                "Create a team, then use Agent with team_name and name. "
+                "Check the task notification for completion and results."
+            )
+            grant = self._parent_agent.cu_delegation
+            if grant and not grant.owner:
+                description += f" For the authorized desktop task use team_name={grant.request.team_name}."
+            schema["description"] = description
+        return schema
 
     async def execute(self, params: BaseModel) -> ToolResult:
         p: TeamCreateParams = params  # type: ignore[assignment]
@@ -96,14 +108,26 @@ class TeamCreateTool(Tool):
 
         coordinator_note = ""
         from gcode.teams.coordinator import is_coordinator_mode
+
         if is_coordinator_mode(self._enable_coordinator_mode):
-            from gcode.agents.tool_filter import apply_coordinator_filter
             self._parent_agent.coordinator_mode = True
             self._parent_agent._team_manager = self._team_manager
-            self._parent_agent._full_registry = self._parent_agent.registry
-            self._parent_agent.registry = apply_coordinator_filter(self._parent_agent.registry)
-            coordinator_note = "\nCoordinator Mode activated: tools narrowed to dispatch-only."
+            coordinator_note = (
+                "\nCoordinator Mode activated: tools narrowed to dispatch-only."
+            )
 
+        if self._parent_agent.coordinator_mode:
+            grant = self._parent_agent.cu_delegation
+            if grant and not grant.owner and team.name == grant.request.team_name:
+                coordinator_note += (
+                    "\nDesktop dispatch available. Use Agent with these fields and a description, "
+                    "without model or subagent_type: "
+                    + grant.request.model_dump_json(
+                        include={"team_name", "name", "prompt"}
+                    )
+                )
+            else:
+                coordinator_note += "\nNo desktop delegation for this team."
         return ToolResult(
             output=(
                 f"Team '{team.name}' created successfully.\n"

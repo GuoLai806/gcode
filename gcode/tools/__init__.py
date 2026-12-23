@@ -97,7 +97,7 @@ class ToolRegistry:
         results: list[dict[str, Any]] = []
         for name in names:
             tool = self._tools.get(name)
-            if tool is None:
+            if tool is None or not self.is_enabled(name):
                 continue
             if not getattr(tool, "should_defer", False):
                 continue
