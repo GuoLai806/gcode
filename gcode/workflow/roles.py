@@ -57,7 +57,7 @@ class StageAgent(Agent):
         return effect
 
     def _stage_permission(self, tool, arguments):
-        if tool.name not in READS | WRITES | {"Bash"}:
+        if tool.name not in READS | WRITES | {"Bash", "WorkerLog"}:
             return Decision(effect="deny", reason="Tool is excluded from workflow roles")
         if tool.name == "Bash":
             return super()._permission_decision(tool, arguments)

@@ -14,6 +14,7 @@ from gcode.teams.mailbox import Mailbox, MailboxMessage
 from gcode.teams.shared_task import SharedTaskStore
 from gcode.teams.spawn_inprocess import spawn_inprocess_teammate
 
+from .worker_log import WorkerLog
 from .models import Plan, Requirements, ReviewResult, Spec, ordered_tickets
 from .repository import WorkflowBlocked
 from .store import HOLD, TERMINAL, encode
@@ -163,6 +164,10 @@ class WorkflowController:
             "actor": agent.agent_id, "attempt": self.data["active"]["id"], "workspace": str(path),
             "status": "running", "started": time.time(), "shared_task": shared.id,
         }
+        self.data.setdefault("worker_logs", []).append({
+            "ticket": ticket.id, "attempt": self.data["active"]["id"], "actor": agent.agent_id,
+            "session": agent.session_id, "workspace": str(path), "files": list(ticket.files),
+        })
         self.save("IMPLEMENT", f"worker {ticket.id} started")
         context = {
             "ticket": ticket.model_dump(), "scope": self.spec.scope, "request": self.spec.request,
@@ -354,6 +359,8 @@ class WorkflowController:
         if len(diff) > 96_000:
             raise WorkflowBlocked("diff exceeds MVP independent review limit")
         agent = self.roles.agent(Path(candidate["workspace"]), skill=self.skill("review"))
+        if self.data.get("worker_logs"):
+            agent.registry.register(WorkerLog(self.repo.runtime, self.data))
         # The model sees short labels. Only the harness can resolve a label to an
         # evidence artifact for this exact candidate.
         labels = {f"test:{t['case']}": t["id"] for t in tests}

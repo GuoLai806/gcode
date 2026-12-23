@@ -16,6 +16,7 @@ from gcode.permissions import PermissionMode
 from gcode.runtime.artifacts import ArtifactStore
 from gcode.runtime.budget import TokenBudget
 
+from .worker_log import WorkerLog, WorkerLogQuery
 from .controller import WorkflowController
 from .models import Spec
 from .repository import Repository, WorkflowBlocked
@@ -48,6 +49,11 @@ def parser():
             cmd.add_argument("--events", action="store_true")
         if action == "artifact":
             cmd.add_argument("artifact_id")
+    log = sub.add_parser("worker-log", help="list attempts or read a ticket’s tool events")
+    log.add_argument("id")
+    log.add_argument("ticket", nargs="?")
+    log.add_argument("--attempt")
+    log.add_argument("--offset", type=int, default=0)
     return cli
 
 
@@ -134,6 +140,11 @@ def main(argv):
         if args.action != "start" and not (repo.runtime / "runs.sqlite3").exists():
             raise WorkflowBlocked("no workflow database in this repository")
         store = WorkflowStore(repo.runtime / "runs.sqlite3")
+        if args.action == "worker-log":
+            log = WorkerLog(repo.runtime, store.get(args.id)["snapshot"])
+            result = log.read(WorkerLogQuery(ticket=args.ticket, attempt=args.attempt, offset=args.offset))
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return int("error" in result)
         if args.action == "status":
             output(store.get(args.id), store, repo, events=args.events)
             return 0

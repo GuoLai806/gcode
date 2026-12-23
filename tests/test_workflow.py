@@ -48,6 +48,8 @@ class MockModel:
                         for letter, ac in zip(("a", "b"), self.ac())
                     ]}, None
         if user.startswith("Implement your"):
+            if self.variant == "worker_log":
+                assert "WorkerLog" not in str(request.get("tools"))
             data = json.loads(user.split("\n", 1)[1])
             letter = data["ticket"]["id"]
             if last_tool != "ReadFile":
@@ -64,6 +66,11 @@ class MockModel:
             return None, ("WriteFile", {"file_path": target, "content": f"value = {0 if wrong else 2}\n"})
         if user.startswith("Independently review"):
             data = json.loads(user.split("\n")[1])
+            if self.variant == "worker_log":
+                if last_tool != "WorkerLog":
+                    self.toolcalls += 1
+                    return None, ("WorkerLog", {"ticket": "a"})
+                self.review_log = json.loads(messages[-1]["content"])
             if self.variant == "invalid":
                 return "PASS", None
             if self.variant == "reviewer_write":
@@ -236,6 +243,11 @@ def test_rework_retains_failed_receipts_and_retests(harness):
     model.variant = "rework"
     rc, row = call("start", "--mode", "dontAsk", "--spec", str(spec()))
     assert (rc, row["stage"], row["round"]) == (0, "COMPLETED", 1), row
+    _, listing = call("worker-log", row["id"], use_config=False)
+    first, last = listing["attempts"]
+    assert first["attempt"] != last["attempt"]
+    _, old = call("worker-log", row["id"], "a", "--attempt", first["attempt"], use_config=False)
+    assert old["status"] == "historical" and old["actor"] == first["actor"]
     assert row["feedback"]["evidence"][0]["exit_code"] == 1
     assert row["feedback"]["evidence"][0]["commit"] != row["final_tests"][0]["commit"]
 
@@ -353,3 +365,42 @@ async def test_resuming_after_failed_worker_test_cannot_advance_to_team_test():
     await runner.implement()
     assert next_stage == [("REWORK", ("durable-failed-test",))]
     assert runner.data["feedback"]["acceptance"] == ["AC-001"]
+
+def test_worker_log_scoped_cli_and_readonly_review(harness):
+    model, repo, spec, call = harness
+    model.variant = "worker_log"
+    rc, row = call("start", "--mode", "dontAsk", "--spec", str(spec()))
+    assert (rc, row["stage"]) == (0, "COMPLETED"), row
+    _, directory = call("worker-log", row["id"], use_config=False)
+    entry, = directory["attempts"]
+    assert entry["ticket"] == "a"
+    rc, log = call("worker-log", row["id"], "a", "--attempt", entry["attempt"], use_config=False)
+    assert rc == 0 and log == model.review_log
+    assert [e["tool_name"] for e in log["events"]] == ["ReadFile", "WriteFile"]
+    assert log["events"][1]["file"] == "a.py"
+    assert "value =" not in json.dumps(log)
+    rc, missing = call("worker-log", row["id"], "a", "--attempt", "other", use_config=False)
+    assert rc and "error" in missing
+
+
+def test_worker_log_pagination_and_session_isolation(tmp_path):
+    from gcode.runtime.tool_ledger import ToolLedger
+    from gcode.tools.base import ToolResult
+    from gcode.workflow.worker_log import WorkerLog, WorkerLogQuery
+
+    ledger = ToolLedger(tmp_path / "tool-calls.sqlite3")
+    ledger.begin("unrelated", "0", "WriteFile", {"file_path": "secret.py"}, "write")
+    for i in range(21):
+        ledger.begin("own", str(i), "ReadFile", {"file_path": "/work/other.py"}, "read")
+        if i < 20:
+            ledger.finish("own", str(i), ToolResult(output="private", is_error=i == 1))
+    log = WorkerLog(tmp_path, {"worker_logs": [
+        {"session": "own", "ticket": "a", "attempt": "1", "actor": "w",
+         "workspace": "/work", "files": ["a.py"]}
+    ]})
+    first = log.read(WorkerLogQuery(ticket="a"))
+    last = log.read(WorkerLogQuery(ticket="a", offset=first["next_offset"]))
+    assert len(first["events"]) == 20 and len(last["events"]) == 1
+    assert last["next_offset"] is None and last["events"][0]["state"] == "dispatching"
+    assert first["events"][1]["is_error"]
+    assert not any(s in json.dumps([first, last]) for s in ("WriteFile", "private", "other.py"))

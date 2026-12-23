@@ -10,9 +10,14 @@
 ```sh
 gcode workflow start --spec .gcode/workflow.yaml --config .gcode/deepseek.yaml
 gcode workflow status WORKFLOW_ID --events
+gcode workflow worker-log WORKFLOW_ID
+gcode workflow worker-log WORKFLOW_ID TICKET_ID
+gcode workflow worker-log WORKFLOW_ID TICKET_ID --attempt ATTEMPT_ID --offset 0
 gcode workflow artifact WORKFLOW_ID DIFF_ARTIFACT_ID
 gcode workflow approve WORKFLOW_ID --config .gcode/deepseek.yaml
 ```
+
+用 `status` 查看工人进度，用 `worker-log` 列出本次工作流的工单与尝试。指定工单时默认读最新一次，每页 20 条，按返回的 `next_offset` 翻页。独立评审可调用只读工具 `WorkerLog`。日志来自实际调度的工具，展示调用时间、工具、工单内文件和执行结果标记，不含完整参数、文件正文或对话。工具执行完毕不代表工单通过验收。旧工作流未保存日志关联时无法追溯。
 
 状态为 `BLOCKED` 时先检查原因。需求有实质变更时，用 `gcode workflow revise WORKFLOW_ID --spec .gcode/workflow.yaml --config .gcode/deepseek.yaml` 创建新版本，旧证据留在历史中。如果进程被杀掉，普通 `resume` 会保留未确认的那次执行。确认旧进程已结束，并检查工作树与工具回执后，才用 `resume --retry-interrupted` 重新推进。已确认的工单会复用，未确认动作会进入新的工作区。也可以用 `pause` 或 `cancel` 停止流程。
 
