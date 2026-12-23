@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ctypes
+import errno
 import hashlib
 import json
 import os
@@ -93,6 +94,20 @@ exec(compile(source,'<submission>','exec'), {'__name__':'__main__'})
 """
 
 
+def _confirmed_exit(proc, error, deadline):
+    if proc.poll() is not None:
+        return True
+    if error != errno.ESRCH:
+        return False
+    # Darwin can remove PID task info just before waitpid reports the exit.
+    # Wait at most one sampling interval and never extend the case deadline.
+    try:
+        proc.wait(timeout=min(.01, max(0, deadline - time.monotonic())))
+    except subprocess.TimeoutExpired:
+        return False
+    return True
+
+
 def _run(data, source, stdin):
     if sys.platform != "darwin":
         raise OSError("macOS sandbox required")
@@ -104,7 +119,7 @@ def _run(data, source, stdin):
             (subpath {json.dumps(str(Path(sys.base_prefix).resolve()))}))"""
     # Darwin's RLIMIT_AS cannot bound resident memory. Read PROC_PIDTASKINFO
     # in the parent, independent of the submission and its signal handlers.
-    pidinfo = ctypes.CDLL("/usr/lib/libproc.dylib").proc_pidinfo
+    pidinfo = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True).proc_pidinfo
     info = (ctypes.c_uint64 * 12)()
     source = source.encode()
     with tempfile.NamedTemporaryFile(dir=data) as f:
@@ -126,9 +141,10 @@ def _run(data, source, stdin):
                         return ("timeout" if output else "infra_error"), ""
                     if proc.poll() is None:
                         size = pidinfo(proc.pid, 4, 0, info, ctypes.sizeof(info))
-                        if size != ctypes.sizeof(info) and proc.poll() is None:
-                            return "infra_error", ""
-                        if info[1] > MAX_RSS:
+                        if size != ctypes.sizeof(info):
+                            if not _confirmed_exit(proc, ctypes.get_errno(), deadline):
+                                return "infra_error", ""
+                        elif info[1] > MAX_RSS:
                             return "memory_limit", ""
                     if sel.select(.01):
                         chunk = os.read(proc.stdout.fileno(), 65536)

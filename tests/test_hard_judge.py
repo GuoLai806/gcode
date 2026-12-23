@@ -101,3 +101,48 @@ def test_termination_and_recovery(setup, monkeypatch):
     monkeypatch.setattr(judge, "LIMIT", 0.5)
     assert judge._run(setup, "while True: pass", "")[0] == "timeout"
     assert judge._run(setup, "print(42)", "") == ("pass", "42\n")
+
+
+def test_missing_task_info_requires_confirmed_exit():
+    import errno
+    import subprocess
+    import time
+    from unittest.mock import Mock
+
+    deadline = time.monotonic() + 6
+    process = Mock()
+    process.poll.return_value = None
+    assert not judge._confirmed_exit(process, errno.EPERM, deadline)
+    process.wait.assert_not_called()
+
+    process.wait.side_effect = subprocess.TimeoutExpired("sandbox", .01)
+    assert not judge._confirmed_exit(process, errno.ESRCH, deadline)
+    process.wait.assert_called_once_with(timeout=.01)
+
+    process.wait.side_effect = None
+    process.wait.return_value = 0
+    assert judge._confirmed_exit(process, errno.ESRCH, deadline)
+    assert judge._confirmed_exit(process, errno.ESRCH, time.monotonic() - 1)
+    process.wait.assert_called_with(timeout=0)
+
+
+@mac
+@pytest.mark.parametrize("code,status", [("print(42)", "pass"), ("raise ValueError", "runtime_error")])
+def test_exit_race_preserves_output_and_exit_code(setup, monkeypatch, code, status):
+    import errno
+    import time
+    from unittest.mock import Mock
+
+    library = Mock()
+
+    def missing(*args):
+        time.sleep(.06)  # permit the short program to exit before the monitor reads it
+        judge.ctypes.set_errno(errno.ESRCH)
+        return 0
+
+    library.proc_pidinfo.side_effect = missing
+    monkeypatch.setattr(judge.ctypes, "CDLL", lambda *a, **kw: library)
+    result, text = judge._run(setup, code, "")
+    assert library.proc_pidinfo.called
+    assert result == status
+    assert text == ("42\n" if status == "pass" else "")
