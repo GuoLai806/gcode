@@ -119,9 +119,12 @@ class Trial:
             "limits": asdict(self.limits), "parallel_batches": self.parallel_batches,
             "max_concurrent": self.parallel_batches * WIDTH, "score_max_sandboxes": WIDTH,
         } if formal else {}
+        protocol = "atcoder-progress-v2" if formal else "atcoder-progress-v1"
+        if formal and keys[0].startswith("usaco-"):
+            protocol = "usaco-progress-v2"
         pin(self.root / "manifest.json", {
             **self.schedule,
-            "protocol": "atcoder-progress-v2" if formal else "atcoder-progress-v1",
+            "protocol": protocol,
             "mode": mode, "keys": keys, "width": WIDTH,
             "cases": {t: digest(c) for t, c in self.cases.items()},
         })

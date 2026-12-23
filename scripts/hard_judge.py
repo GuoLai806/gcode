@@ -14,13 +14,18 @@ import tempfile
 import time
 
 MANIFEST = Path(__file__).resolve().parents[1] / "docs/development/issue-3-progress/hard/tasks.json"
+USACO_MANIFEST = MANIFEST.with_name("usaco.json")
 LIMIT = 6
 MAX_OUT = 8 * 1024**2
 MAX_RSS = 1024**3
 
 
 def _case(data, key):
-    manifest = json.loads(MANIFEST.read_bytes())
+    selection = USACO_MANIFEST if key.startswith("usaco-") else MANIFEST
+    manifest = json.loads(selection.read_bytes())
+    if selection == USACO_MANIFEST:
+        if json.loads((data / "formal.json").read_bytes()) != [t["id"] for t in manifest["tasks"]]:
+            raise ValueError("USACO selection or order changed")
     entry = next(t for t in manifest["tasks"] if t["id"] == key)
     raw = (data / "cases" / (key + ".json")).read_bytes()
     if hashlib.sha256(raw).hexdigest() != entry["caseSha256"]:
