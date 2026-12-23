@@ -710,10 +710,12 @@ class Agent:
             for n in self.hook_engine.drain_notifications()
         ]
 
-    async def run(self, conversation: ConversationManager) -> AsyncIterator[AgentEvent]:
+    async def run(
+        self, conversation: ConversationManager, *, recall: str = ""
+    ) -> AsyncIterator[AgentEvent]:
         conversation.repair_tool_chain()
         self.last_stop_reason = "running"
-        stream = self._run(conversation)
+        stream = self._run(conversation, recall)
         try:
             async for event in stream:
                 if isinstance(event, ToolResultEvent):
@@ -746,12 +748,11 @@ class Agent:
         )
         conversation.inject_environment(env_context)
 
-        memory_content = self.memory_manager.load() if self.memory_manager else ""
-        conversation.inject_long_term_memory(self.instructions_content, memory_content)
+        conversation.inject_long_term_memory(self.instructions_content, "")
         return env_context
 
     async def _run(
-        self, conversation: ConversationManager
+        self, conversation: ConversationManager, recall: str
     ) -> AsyncIterator[AgentEvent]:
         self._current_conversation = conversation
         env_context = self.prepare_conversation(conversation)
@@ -815,8 +816,7 @@ class Agent:
                     boundary=compact_result.boundary,
                 )
                 conversation.inject_environment(env_context)
-                mem = self.memory_manager.load() if self.memory_manager else ""
-                conversation.inject_long_term_memory(self.instructions_content, mem)
+                conversation.inject_long_term_memory(self.instructions_content, "")
             elif isinstance(compact_result, str):
                 yield ErrorEvent(message=compact_result)
 
@@ -870,6 +870,13 @@ class Agent:
             )
             if _new_records:
                 append_replacement_records(self.session_dir, _new_records)
+
+            # Keep memory out of persisted history, compaction and future extractions.
+            # The API copy is rebuilt for each request, including after tool calls.
+            if self.memory_manager and (resident := self.memory_manager.resident()):
+                api_conv.add_system_reminder("# autoMemory\n" + resident)
+            if recall:
+                api_conv.add_system_reminder(recall)
 
             collector = StreamCollector()
             if not self.token_budget.before_request():
@@ -1423,10 +1430,7 @@ class Agent:
                 self._agent_catalog,
             )
             conversation.inject_environment(env_context)
-            memory_content = self.memory_manager.load() if self.memory_manager else ""
-            conversation.inject_long_term_memory(
-                self.instructions_content, memory_content
-            )
+            conversation.inject_long_term_memory(self.instructions_content, "")
             return CompactNotification(
                 before_tokens=result.before_tokens,
                 message=f"上下文已压缩（压缩前 {result.before_tokens:,} tokens）",

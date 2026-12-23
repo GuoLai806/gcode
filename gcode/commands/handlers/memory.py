@@ -23,13 +23,13 @@ async def handle_memory(ctx: CommandContext) -> None:
 
     elif sub == "clear":
         mm.clear()
-        ctx.ui.add_system_message("所有自动记忆已清空。")
+        ctx.ui.add_system_message("所有自动记忆已清空。独立记忆文件保留。")
 
     elif sub == "edit":
         ctx.ui.add_system_message(
             f"编辑记忆文件：\n"
-            f"  用户级: {mm.user_path}\n"
-            f"  项目级: {mm.project_path}"
+            f"  用户级: {mm.user_path} 或 {mm.user_mem_dir}/\n"
+            f"  项目级: {mm.project_path} 或 {mm.project_mem_dir}/"
         )
 
     else:

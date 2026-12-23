@@ -64,6 +64,7 @@ from gcode.memory import (
     make_compact_boundary,
     render_reminder,
 )
+from gcode.memory.recall import MEMORY_REMINDER_PREFIX
 from gcode.permissions import (
     DangerousCommandDetector,
     PathSandbox,
@@ -1165,6 +1166,16 @@ class GCodeApp(App):
         self.session.append_record(record)
 
     def _set_conversation(self, conv: ConversationManager) -> None:
+        # Legacy checkpoints persisted generated memory. Refresh it from disk
+        # on the next turn, leaving user messages and durable records intact.
+        conv.history[:] = [
+            msg for msg in conv.history
+            if not (msg.origin == "instructions" and "\n# autoMemory\n" in msg.content)
+            and not (
+                msg.origin == "reminder" and not msg.notification_ids
+                and msg.content.startswith("<system-reminder>\n" + MEMORY_REMINDER_PREFIX)
+            )
+        ]
         self.conversation = conv
 
     def _clear_chat(self) -> None:
@@ -1370,7 +1381,7 @@ class GCodeApp(App):
                 ),
                 timeout=8.0,
             )
-            return render_reminder(results)
+            return render_reminder(results, self.memory_manager.resident())
         except (asyncio.TimeoutError, Exception):
             return ""
 
@@ -1433,12 +1444,11 @@ class GCodeApp(App):
             self.conversation.add_system_reminder(self._mcp_instructions)
             self._mcp_instructions_ok = True
 
-        # Collect prefetched recall with 3s timeout, inject as system-reminder.
+        # Only the current turn should see the selection.
+        reminder = ""
         if prefetch_task is not None:
             try:
                 reminder = await asyncio.wait_for(prefetch_task, timeout=3.0)
-                if reminder:
-                    self.conversation.add_system_reminder(reminder)
             except (asyncio.TimeoutError, Exception):
                 pass
 
@@ -1474,7 +1484,7 @@ class GCodeApp(App):
 
         await asyncio.sleep(0)
 
-        agent_stream = self.agent.run(self.conversation)
+        agent_stream = self.agent.run(self.conversation, recall=reminder)
         try:
             async for event in agent_stream:
                 if isinstance(event, ThinkingText):

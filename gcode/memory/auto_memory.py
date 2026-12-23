@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from gcode.conversation import ConversationManager, Message
+from gcode.memory.recall import in_memory_scope, scan_memory_files
 
 USER_MEMORIES_RELPATH = ".gcode/memories.md"
 PROJECT_MEMORIES_RELPATH = ".gcode/memories.md"
@@ -44,7 +45,7 @@ class MemoryManager:
     def __init__(self, project_root: str) -> None:
         self._user_path = Path.home() / USER_MEMORIES_RELPATH
         self._project_path = Path(project_root) / PROJECT_MEMORIES_RELPATH
-        self._last_extraction_msg_count = 0
+        self._last_extracted: Message | None = None
 
 
     @property
@@ -64,7 +65,7 @@ class MemoryManager:
         live. Distinct from ``user_path`` which points at the flat
         ``memories.md`` file.
         """
-        return Path.home() / ".gcode" / "memory"
+        return self.user_path.parent / "memory"
 
     @property
     def project_mem_dir(self) -> Path:
@@ -76,19 +77,23 @@ class MemoryManager:
         """
         return self._project_path.parent / "memory"
 
+    def resident(self) -> str:
+        """Only automatic user preferences and feedback stay in every request."""
+        if not in_memory_scope(self.user_path, self.user_path.parent):
+            return ""
+        try:
+            return self.user_path.read_text(encoding="utf-8").strip()
+        except (OSError, UnicodeError):
+            return ""
+
     def load(self) -> str:
-        sections: list[str] = []
-
-        if self._user_path.exists():
-            content = self._user_path.read_text(encoding="utf-8").strip()
-            if content:
-                sections.append(content)
-
-        if self._project_path.exists():
-            content = self._project_path.read_text(encoding="utf-8").strip()
-            if content:
-                sections.append(content)
-
+        """Load the editable automatic files for extraction and /status."""
+        sections = []
+        for path in dict.fromkeys((self.user_path, self.project_path)):
+            if path.exists() and in_memory_scope(path, path.parent):
+                content = path.read_text(encoding="utf-8").strip()
+                if content:
+                    sections.append(content)
         return "\n\n".join(sections)
 
     async def extract(
@@ -99,15 +104,19 @@ class MemoryManager:
     ) -> None:
         from gcode.tools.base import StreamEnd, TextDelta
 
-        current_memories = self.load()
-
-        recent = conversation.history[self._last_extraction_msg_count :]
+        # A session change or compaction replaces the history. An offset alone
+        # would skip messages in the new conversation.
+        start = next(
+            (i + 1 for i, msg in enumerate(conversation.history) if msg is self._last_extracted),
+            0,
+        )
+        recent = conversation.history[start:]
         if not recent:
             return
 
         conv_lines: list[str] = []
         for msg in recent:
-            if msg.role == "user" and msg.content:
+            if msg.role == "user" and msg.content and msg.origin in ("", "user"):
                 conv_lines.append(f"用户: {msg.content}")
             elif msg.role == "assistant" and msg.content:
                 conv_lines.append(f"助手: {msg.content}")
@@ -115,6 +124,7 @@ class MemoryManager:
         if not conv_lines:
             return
 
+        current_memories = self.load()
         prompt = (
             f"{MEMORY_EXTRACTION_PROMPT}\n\n"
             f"## 当前 memories.md\n"
@@ -128,6 +138,7 @@ class MemoryManager:
         extract_conv.history = [Message(role="user", content=prompt)]
 
         collected = ""
+        finish_reason = None
         try:
             async for event in client.stream(
                 extract_conv, system="你是一个记忆提取助手。"
@@ -135,17 +146,17 @@ class MemoryManager:
                 if isinstance(event, TextDelta):
                     collected += event.text
                 elif isinstance(event, StreamEnd):
-                    pass
+                    finish_reason = event.stop_reason
         except Exception:
             return
 
-        self._last_extraction_msg_count = len(conversation.history)
-
-        collected = collected.strip()
-        if not collected:
+        if finish_reason not in {"end_turn", "stop", "stop_sequence"}:
             return
 
-        self._write_memories(collected)
+        # A concurrent /memory clear or manual edit supersedes this snapshot.
+        if collected.strip() and self.load() == current_memories:
+            self._write_memories(collected.strip())
+        self._last_extracted = recent[-1]
 
     def _write_memories(self, content: str) -> None:
         user_sections: list[str] = []
@@ -170,17 +181,13 @@ class MemoryManager:
                 current_header, current_lines, user_sections, project_sections
             )
 
-        if user_sections:
-            self._user_path.parent.mkdir(parents=True, exist_ok=True)
-            self._user_path.write_text(
-                "\n".join(user_sections).strip() + "\n", encoding="utf-8"
-            )
-
-        if project_sections:
-            self._project_path.parent.mkdir(parents=True, exist_ok=True)
-            self._project_path.write_text(
-                "\n".join(project_sections).strip() + "\n", encoding="utf-8"
-            )
+        for path, sections in (
+            (self.user_path, user_sections),
+            (self.project_path, project_sections),
+        ):
+            if sections and in_memory_scope(path, path.parent):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("\n".join(sections).strip() + "\n", encoding="utf-8")
 
     @staticmethod
     def _is_placeholder(line: str) -> bool:
@@ -213,23 +220,22 @@ class MemoryManager:
 
 
     def clear(self) -> None:
-        if self._user_path.exists():
-            self._user_path.write_text("", encoding="utf-8")
-        if self._project_path.exists():
-            self._project_path.write_text("", encoding="utf-8")
+        for path in (self.user_path, self.project_path):
+            if path.exists() and in_memory_scope(path, path.parent):
+                path.write_text("", encoding="utf-8")
 
     def get_display_text(self) -> str:
         parts: list[str] = []
-
-        if self._user_path.exists():
-            content = self._user_path.read_text(encoding="utf-8").strip()
-            if content:
-                parts.append(f"[用户级] {self._user_path}\n{content}")
-
-        if self._project_path.exists():
-            content = self._project_path.read_text(encoding="utf-8").strip()
-            if content:
-                parts.append(f"[项目级] {self._project_path}\n{content}")
+        for label, scope, path, directory in (
+            ("用户级", "user", self.user_path, self.user_mem_dir),
+            ("项目级", "project", self.project_path, self.project_mem_dir),
+        ):
+            if path.exists() and in_memory_scope(path, path.parent):
+                content = path.read_text(encoding="utf-8").strip()
+                if content:
+                    parts.append(f"[{label}] {path}\n{content}")
+            for header in scan_memory_files(directory, scope):
+                parts.append(f"[{label}] {header.file_path}\n{header.description}")
 
         if not parts:
             return "当前没有任何自动记忆。"
