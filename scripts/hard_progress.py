@@ -122,6 +122,8 @@ class Trial:
         protocol = "atcoder-progress-v2" if formal else "atcoder-progress-v1"
         if formal and keys[0].startswith("usaco-"):
             protocol = "usaco-progress-v2"
+        elif formal and keys[0].startswith("grid-"):
+            protocol = "grid-progress-v2"
         pin(self.root / "manifest.json", {
             **self.schedule,
             "protocol": protocol,
