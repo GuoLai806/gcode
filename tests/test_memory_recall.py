@@ -296,3 +296,40 @@ async def test_extraction_cursor_tracks_replaced_history_and_sessions(memory):
     assert len(requests) == 3
     assert "after compaction" in requests[1] and "fresh session" in requests[2]
     assert memory.load() == "### 项目知识\n- update 3"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("case", ["slow", "missing_usage", "at_limit"])
+async def test_selector_accounting_before_interactive_request(memory, monkeypatch, case):
+    import gcode.app as app_module
+    from gcode.app import GCodeApp
+    from gcode.config import ProviderConfig
+
+    class Client(OfflineClient):
+        async def stream(self, conversation, system="", tools=None):
+            if system.startswith("You are selecting memories"):
+                if case == "slow":
+                    await asyncio.sleep(3.2)  # longer than the old UI cancellation
+                yield TextDelta('{"selected_memories":["m0"]}')
+                yield StreamEnd("end_turn", 10, 1, usage_valid=case != "missing_usage")
+            else:
+                async for event in super().stream(conversation, system, tools):
+                    yield event
+
+    client = Client()
+    memory._write_memories("### 项目知识\n- database is Quartz")
+    monkeypatch.setattr(app_module, "create_client", lambda provider: client)
+    config = ProviderConfig("test", "anthropic", "https://example.invalid", "test", "test")
+    app = GCodeApp([config], max_total_tokens=11 if case == "at_limit" else 100)
+    async with app.run_test(size=(100, 35)):
+        await app._send_message("Which database?")
+        state = app.agent.token_budget.snapshot()
+        print(case, "complete", state["usage_complete"], "total", state["observed_total"],
+              "main", len(client.main))
+        assert state["usage_complete"] == (case != "missing_usage")
+        if case == "slow":
+            assert state["observed_total"] == 22
+            assert len(client.main) == 1 and "database is Quartz" in client.main[0]
+        else:
+            assert not client.main and not app.agent.token_budget.before_request()
+        app.session.close()

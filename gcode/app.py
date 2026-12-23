@@ -1342,7 +1342,7 @@ class GCodeApp(App):
             self._agent_task.cancel()
 
     async def _prefetch_relevant_memories(self, query: str) -> str:
-        """Run the recall selector as a side-query with an 8s timeout.
+        """Use the provider's timeout so a slow selector can report its usage.
 
         Creates a fresh LLM client so the selector's system prompt is
         independent of the main conversation's system prompt. Returns the
@@ -1370,19 +1370,16 @@ class GCodeApp(App):
             return collected
 
         try:
-            results = await asyncio.wait_for(
-                find_relevant_memories(
-                    query=query,
-                    user_mem_dir=user_dir,
-                    project_mem_dir=project_dir,
-                    recent_tools=None,
-                    already_surfaced=None,
-                    selector=selector,
-                ),
-                timeout=8.0,
+            results = await find_relevant_memories(
+                query=query,
+                user_mem_dir=user_dir,
+                project_mem_dir=project_dir,
+                recent_tools=None,
+                already_surfaced=None,
+                selector=selector,
             )
             return render_reminder(results, self.memory_manager.resident())
-        except (asyncio.TimeoutError, Exception):
+        except Exception:
             return ""
 
     async def _send_message(self, text: str, is_notification: bool = False) -> None:
@@ -1444,13 +1441,9 @@ class GCodeApp(App):
             self.conversation.add_system_reminder(self._mcp_instructions)
             self._mcp_instructions_ok = True
 
-        # Only the current turn should see the selection.
-        reminder = ""
-        if prefetch_task is not None:
-            try:
-                reminder = await asyncio.wait_for(prefetch_task, timeout=3.0)
-            except (asyncio.TimeoutError, Exception):
-                pass
+        # Cancelling an in-flight selector before its receipt freezes the shared
+        # budget. Wait for normal client completion or the provider's own timeout.
+        reminder = await prefetch_task if prefetch_task is not None else ""
 
         history_cursor = len(self.conversation.history)
 
