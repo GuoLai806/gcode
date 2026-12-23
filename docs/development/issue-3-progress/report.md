@@ -68,7 +68,9 @@ python -B -m scripts.progress_bench --live --output live-run.jsonl
 
 ## 真实主管和评审对照（2026-12-23）
 
-在 `fed29b954bcd8eba1f0f0bdc92ebc88850b2d3d2` 上执行上述 `--live` 入口。保留[逐组记录](live.jsonl)中的最终结构化答复、测试、差异和用量，未保存密钥或推理正文。工人按固定轨迹执行，主管、报告生成和独立评审实际调用 `deepseek-flash`，高思考。每组一批六票，三组复用同一批题。**建议保留分段原始日志和独立评审。此次没有证据支持默认开启模型进度报告。**
+在 `fed29b954bcd8eba1f0f0bdc92ebc88850b2d3d2` 上执行上述 `--live` 入口。主分支的[对应提交](https://github.com/GuoLai806/gcode/commit/ad8ac777d54c0f51a11014a4406b66e1a9d6d53d)通过 cherry-pick 集成，两个脚本与实测版本逐字节相同（`progress_bench.py` 和 `progress_fixture.py` 的 Git blob 分别以 `f099af0c` 和 `09df51ad` 开头）。
+
+保留[逐组记录](live.jsonl)中的最终结构化答复、测试、差异和用量，未保存密钥或推理正文。工人按固定轨迹执行，主管、报告生成和独立评审实际调用 `deepseek-flash`，高思考。每组一批六票，三组复用同一批题。**建议保留分段原始日志和独立评审。此次没有证据支持默认开启模型进度报告。**
 
 |组|主管实际读取|请求数|输入 Token（其中命中缓存）|输出 Token|总 Token|总秒数|恢复秒数|其中超时等待秒数|
 |---|---|---:|---:|---:|---:|---:|---:|---:|

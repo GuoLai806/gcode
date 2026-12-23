@@ -10,7 +10,7 @@
 
 父子共享 token 预算，缺失 provider 用量会暂停后续请求；预算检查发生在请求之间，不是对在途请求的硬限额。子任务继承父权限上限，工具与文件缓存独立；没有可验证授权传递的终端队友暂时拒绝启动。Worktree 清理要求登记并封存的进程清单、退出确认和重新校验过的清理计划，自动清理关闭。这些是应用层约束，不构成操作系统沙箱。
 
-可选本机 Computer Use 使用独立编写的 stdio sidecar。它不会捆绑 Pi 私有源码或原生程序，使用者须显式配置自己可用的本机桥；默认只读，子任务不开放桌面写入。实际完成过一项真实模型只读定位，以及两次恢复原状的界面切换；尚无完整跨应用任务成功率或速度 A/B 结论。配置与边界见 [CU 使用说明](docs/development/reliable-harness-20261105/cu-setup.md)。
+可选本机 Computer Use 使用独立编写的 stdio sidecar。它不会捆绑 Pi 私有源码或原生程序，使用者须显式配置自己可用的本机桥；默认只读，子任务默认不开放桌面写入。实际完成过一项真实模型只读定位，以及两次恢复原状的界面切换；尚无完整跨应用任务成功率或速度 A/B 结论。配置与边界见 [CU 使用说明](docs/development/reliable-harness-20261105/cu-setup.md)。
 
 ```sh
 gcode --max-total-tokens 1000000
@@ -19,6 +19,12 @@ gcode --cu-config /absolute/path/to/private-cu-config.json
 ```
 
 详细决定、测试、迁移和回退见 [用户版交付说明](docs/development/reliable-harness-20261105/PLAN-FOR-YOU.md) 与 [执行版](docs/development/reliable-harness-20261105/PLAN-FOR-AI.md)。旧功能列表描述原有接口，不代表三种团队后端或每种操作系统均完成本轮验收。
+
+## 记忆、桌面委派与进度实验
+
+- [记忆管理](docs/development/issue-1-memory/verification.md)　交互模式下用 `/memory list` 查看来源，用户偏好常驻，项目知识按需召回。筛选可能增加一次模型请求。
+- [主管委派桌面任务](docs/development/issue-2-delegation/usage.md)　用 `--cu-config` 和 `--delegate-cu` 为指定工人授权一项桌面任务。普通单 Agent 仍可单独使用 `--cu-config`。
+- [进度记录对照实验](docs/development/issue-3-progress/report.md)　比较原始记录、程序维护的进度表和模型报告，保留现有默认流程。
 
 ## 特性
 
