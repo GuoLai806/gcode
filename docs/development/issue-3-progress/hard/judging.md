@@ -11,6 +11,18 @@
 
 正式集复核了上次冻结的 30 份文件。校准集从 [ModelScope 镜像](https://modelscope.cn/datasets/livecodebench/code_generation_lite) 获取 test4、test5、test6，各分片先与冻结的 SHA-256 核对，再解析选定记录。所有 36 题均分别核对文件、题面、公开和隐藏测试的 SHA-256。图片缺失的纸张折叠和皇后攻击两题有文字定义，可按文字作答。正式集 `arc193_d`、`arc186_c` 和校准集 `abc382_g` 各只有一份批量隐藏输入，覆盖面应单独看待。
 
+## 从本地原始分片重建
+
+将 release_v6 原始 `test.jsonl`、`test4.jsonl`、`test5.jsonl`、`test6.jsonl` 放在同一个目录。进入仓库根目录，指定已存在的源目录和一个尚不存在的目标目录。完整重建后把目标路径传给实验的 `--data`。
+
+```sh
+python -B -m scripts.hard_prepare --source /path/to/shards --output /path/to/new-data
+```
+
+仅跑校准时可加 `--pilot-only`，只需要 test4、test5、test6。脚本按清单选择分片，不联网，不改动源文件，所有摘要通过后才创建目标目录。目标中含隐藏测试，请勿提交或传给模型。
+
+`python -B -m pytest -q tests/test_hard_prepare.py` 使用合成分片验证完整重建、分组、摘要错误和归档拒收。真实分片复核时，校准 6 题的题号顺序和文件均与冻结版本一致。另用只含本机已有三个分片的临时清单核对了正式集 29 题，文件逐字节一致。唯一依赖 test.jsonl 的 `abc301_f` 仅核对既有冻结文件和摘要，未从原始分片重建。
+
 ## 复核与评分
 
 本地目录包含 `formal.json` 和 `pilot.json` 两个有序 ID 数组，以及 `cases/<id>.json`。文件不随仓库发布。用对应来源的记录重建时，字段依次为 `id`、`title`、`platform`、`timeLimit`（6）、`statement`、`starter`（缺省空字符串）、`fnName`（metadata.func_name，缺省 null）、`publicTestCount` 和 `tests`。测试按公开、隐藏顺序拼接，每项仅含 `input`、`output`、`testtype`。用 Python 的 `json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()` 计算文件和测试数组摘要，题面取原文 UTF-8。压缩测试先验证源摘要，严格 Base64 解码，限制 zlib 展开为 512 MiB，使用 `pickletools.genops` 静态检查记录，只接受单个 Unicode 字符串及协议、分帧、记忆表和结束标记，再按 JSON 解析。不得直接加载不受信任的 pickle。
